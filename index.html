@@ -97,9 +97,19 @@ h2 .note{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
 .chip[data-diff="ADVANCED"].on{background:var(--adv);border-color:var(--adv)}
 .chip[data-diff="EXPERT"].on{background:var(--exp);border-color:var(--exp);color:#fff}
 .chip[data-diff="MASTER"].on{background:var(--mas);border-color:var(--mas);color:#fff}
-.chip[data-diff="ULTIMA"].on{background:var(--ult);border-color:var(--ult);color:#fff}
-.chip[data-diff="WORLD'S END"].on{background:var(--we);border-color:var(--we)}
-input[type="search"],input[type="number"],select{background:#0a0e18;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:38px}
+.chip[data-diff="ULTIMA"]{color:#cfcfda;border-color:#33333c;padding-right:48px;background:repeating-linear-gradient(115deg,rgba(255,31,61,.5) 0 7px,transparent 7px 14px) right top/36px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.chip[data-diff="ULTIMA"].on{color:#fff;border-color:#f2f2f5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);padding-right:48px;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/36px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.chip[data-diff="WORLD'S END"]{color:#e6e2f5;border:2px solid transparent;background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#8f2438 0 8px,#8f5514 8px 16px,#8f7a14 16px 24px,#1f7a44 24px 32px,#1f6f8f 32px 40px,#35468f 40px 48px,#6e2b8f 48px 56px) border-box}
+.chip[data-diff="WORLD'S END"].on{color:#fff;border:2px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.5);background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 8px,#ff8a00 8px 16px,#ffd60a 16px 24px,#2ee66b 24px 32px,#38e1ff 32px 40px,#5e7bff 40px 48px,#c44dff 48px 56px) border-box}
+/* 等級／定數合併範圍（比照 maimai）：「定數」勾選切換模式，中間鎖鏈讓上限跟隨下限 */
+.range-wrap{display:inline-flex;align-items:center;gap:6px}
+.range-wrap input{width:92px;text-align:center;padding-left:8px;padding-right:8px}
+.range-wrap input[aria-invalid="true"]{border-color:#ff4d5e}
+.levellink{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#0a0e18;color:var(--muted);border-radius:999px;padding:0}
+.levellink:hover{color:var(--yellow);border-color:var(--yellow)}
+.levellink:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.levelhint{font-size:12.5px;font-weight:700;color:#ff8fa0}
+input[type="search"],input[type="number"],input[type="text"],select{background:#0a0e18;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:38px}
 input[type="search"]{flex:1;min-width:180px}
 input[type="number"]{width:92px}
 .count-line{color:var(--muted);font-size:14px;margin:12px 2px}
@@ -113,7 +123,11 @@ input[type="number"]{width:92px}
 .row .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tag{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
 .tag.BASIC{color:var(--bas)} .tag.ADVANCED{color:var(--adv)} .tag.EXPERT{color:var(--exp)}
-.tag.MASTER{color:var(--mas)} .tag.ULTIMA{color:var(--ult)} .tag.WE{color:var(--we)}
+.tag.MASTER{color:var(--mas)} /* WORLD'S END 仿官方：彩虹斜條紋邊框、深紫黑底、白字 */
+.tag.WE{color:#fff;border:2px solid transparent;background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 8px,#ff8a00 8px 16px,#ffd60a 16px 24px,#2ee66b 24px 32px,#38e1ff 32px 40px,#5e7bff 40px 48px,#c44dff 48px 56px) border-box}
+/* ULTIMA 仿官方 TRACK 牌／ARE YOU READY：黑底、白字、右邊紅斜切條紋 */
+.tag.ULTIMA{color:#fff;border-color:#3a3a44;padding-right:34px;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/26px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.diff .name.ult-plate{display:inline-block;color:#fff;border:1px solid #3a3a44;border-radius:4px;padding:4px 56px 4px 14px;letter-spacing:.08em;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/42px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
 .tag.fc{color:#7ee2ff}.tag.aj{color:var(--yellow)}
 .row .right{text-align:right}
 .row .score{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -298,13 +312,18 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
         </select>
       </div>
       <div class="frow" id="fDiff"><span class="flab">難度</span></div>
+      <div class="frow" id="fCat"><span class="flab">分類</span></div>
       <div class="frow" id="fGrade"><span class="flab">評級</span></div>
       <div class="frow">
-        <span class="flab" data-i18n="category">分類</span><select id="fCat"><option value="">全部</option></select>
-        <span class="flab" style="min-width:auto" data-i18n="level">等級</span><select id="fLevel"><option value="">全部</option></select>
-        <span class="flab" style="min-width:auto" data-i18n="constant">定數</span>
-        <input type="number" id="fConstMin" step="0.1" placeholder="下限" aria-label="定數下限" data-i18n-ph="constMinPh" data-i18n-aria="constMinPh"> ～
-        <input type="number" id="fConstMax" step="0.1" placeholder="上限" aria-label="定數上限" data-i18n-ph="constMaxPh" data-i18n-aria="constMaxPh">
+        <span class="flab" id="fRangeLab">等級</span>
+        <button type="button" class="chip" id="fRangeMode" aria-pressed="false">定數</button>
+        <span class="range-wrap">
+          <input type="text" id="fRangeMin" list="fLevelOptions" placeholder="不限" aria-label="等級下限" autocomplete="off" spellcheck="false">
+          <button type="button" class="levellink" id="fRangeLink" title="上限跟隨下限（只看下限等級）" aria-label="上限跟隨下限，只看下限等級"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6"/><path d="M11 6l1.5-1.5a4.24 4.24 0 0 1 6 6L17 12"/><path d="M13 18l-1.5 1.5a4.24 4.24 0 0 1-6-6L7 12"/></svg></button>
+          <input type="text" id="fRangeMax" list="fLevelOptions" placeholder="不限" aria-label="等級上限" autocomplete="off" spellcheck="false">
+        </span>
+        <datalist id="fLevelOptions"></datalist>
+        <span class="levelhint" id="fRangeHint" role="status" hidden></span>
         <button class="btn" id="fClear" data-i18n="clearFilters">清除篩選</button>
       </div>
     </div>
@@ -363,7 +382,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-2</div>
+<div class="ver">範本版 v2026.12.21-8</div>
 
 <script>
 "use strict";
@@ -393,7 +412,7 @@ calcNote:"區間內線性內插。想讓總 Rating 漲 0.01，B50 五十張的�
 dlPng:"下載 B50 PNG",generating:"產生中…",bestNote:"歷代最佳",newNote:"當版本最佳",
 allTitle:"全曲成績",allNote:"難度分頁同步後顯示",search:"搜尋",searchSongPh:"曲名關鍵字",sort:"排序",
 sortScore:"分數高→低",sortRating:"單曲 Rating 高→低",sortConst:"定數高→低",sortTitle:"曲名",
-difficulty:"難度",category:"分類",constMinPh:"定數下限",constMaxPh:"定數上限",clearFilters:"清除篩選",
+difficulty:"難度",category:"分類",rangeAny:"不限",rangeConstMinPh:"如 13.7",rangeConstMaxPh:"如 14.0",rangeLevelMin:"等級下限",rangeLevelMax:"等級上限",rangeConstMin:"定數下限",rangeConstMax:"定數上限",rangeModeTitle:"勾選後改用定數範圍篩選，例如 13.7～14.0",rangeLinkTitleLevel:"上限跟隨下限（只看下限等級）",rangeLinkTitleConst:"上限跟隨下限（只看下限定數）",rangeInvalidLevel:"等級請填 1～15、13+ 這種格式，無效的那邊先不篩選。",rangeInvalidConst:"定數請填 13.7、14.0 這種小數，無效的那邊先不篩選。",rangeReversedLevel:"等級下限比上限高，調整一下才有結果喔。",rangeReversedConst:"定數下限比上限高，調整一下才有結果喔。",clearFilters:"清除篩選",
 titlesTitle:"稱號查詢",searchTitlePh:"稱號關鍵字",rarity:"稀有度",status:"取得狀態",
 all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",gateNote:"Linked VERSE 解禁進度",
 gateExplain:"每個 GATE 對應一個舊版本，達成官方條件開啟 GATE 後，挑戰課題曲並在 Link GAUGE 剩餘下通關即可解禁。點任一條可以看解禁條件與各難度詳情。",
@@ -435,7 +454,7 @@ calcNote:"Linear interpolation within each band. To raise total Rating by 0.01, 
 dlPng:"Download B50 PNG",generating:"Generating…",bestNote:"Best of all time",newNote:"Best of current version",
 allTitle:"All Songs",allNote:"Shown after difficulty tabs sync",search:"Search",searchSongPh:"Song title keyword",sort:"Sort",
 sortScore:"Score: high → low",sortRating:"Chart Rating: high → low",sortConst:"Constant: high → low",sortTitle:"Title",
-difficulty:"Difficulty",category:"Category",constMinPh:"Min constant",constMaxPh:"Max constant",clearFilters:"Clear filters",
+difficulty:"Difficulty",category:"Category",rangeAny:"Any",rangeConstMinPh:"e.g. 13.7",rangeConstMaxPh:"e.g. 14.0",rangeLevelMin:"Level minimum",rangeLevelMax:"Level maximum",rangeConstMin:"Constant minimum",rangeConstMax:"Constant maximum",rangeModeTitle:"Filter by constant range instead, e.g. 13.7–14.0",rangeLinkTitleLevel:"Max follows min (only level = min)",rangeLinkTitleConst:"Max follows min (only constant = min)",rangeInvalidLevel:"Enter levels like 1–15 or 13+; the invalid side is ignored for now.",rangeInvalidConst:"Enter constants as decimals like 13.7, 14.0; the invalid side is ignored for now.",rangeReversedLevel:"Level minimum is higher than the maximum; adjust it to see results.",rangeReversedConst:"Constant minimum is higher than the maximum; adjust it to see results.",clearFilters:"Clear filters",
 titlesTitle:"Title Search",searchTitlePh:"Title keyword",rarity:"Rarity",status:"Status",
 all:"All",allRarity:"All rarities",allStatus:"All statuses",gateNote:"Linked VERSE unlock progress",
 gateExplain:"Each GATE corresponds to a past version. Meet the official requirements to open the GATE, then clear its song with Link GAUGE remaining to unlock it. Tap a row for unlock conditions and per-difficulty details.",
@@ -764,7 +783,7 @@ function renderBasic(){
   $("diffGrid").innerHTML=(b.diffStats.length?b.diffStats:DIFFS.slice(0,5).map(function(d){return [d,""];})).map(function(d){
     var m=String(d[1]).match(/(\d+)\s*\/\s*(\d+)/);
     var have=m?+m[1]:0,total=m?+m[2]:0,pct=total?Math.round(have/total*1000)/10:0;
-    return '<div class="diff"><div class="name" style="color:'+DIFF_COLOR[d[0]]+'">'+esc(d[0])+'</div>'+
+    return '<div class="diff"><div class="name'+(d[0]==="ULTIMA"?" ult-plate":"")+'"'+(d[0]==="ULTIMA"?"":' style="color:'+DIFF_COLOR[d[0]]+'"')+'>'+esc(d[0])+'</div>'+
       '<div class="num">'+(total?have.toLocaleString()+' <small>/ '+total.toLocaleString()+'</small>':"—")+'</div>'+
       '<div class="bar"><i style="width:'+pct+'%;background:'+DIFF_COLOR[d[0]]+'"></i></div>'+
       '<div class="pct">'+pct+'%</div></div>';
@@ -929,12 +948,51 @@ function closeGateDetail(){$("gateModal").hidden=true;openGateIndex=-1;}
 
 /* 全曲篩選 */
 var GRADES=["SSS+","SSS","SS+","SS","S+","S","AAA","AA","A","BBB以下"];
-var selDiff={}, selGrade={};
-DIFFS.forEach(function(d){selDiff[d]=true});
+var selDiff={}, selGrade={}, selCat={}; /* 預設全關＝無篩選，顯示全部 */
+var catOptions=[], levelOptions=[], rangeMode="level"; /* 等級／定數合併範圍：沒勾「定數」＝等級模式、勾了＝定數模式（比照 maimai 全曲） */
+/* 等級排序 13 < 13+ < 14，WORLD'S END 的 ★n 排在數字等級之後；空＝不限、無效＝-1（忽略該邊界並提示） */
+function levelRank(v){var s=String(v==null?"":v).trim().replace(/＋/g,"+").replace(/☆/g,"★").replace(/\s+/g,"");if(!s)return null;
+  var star=s.match(/^★(\d+)$/);if(star)return 100+parseInt(star[1],10);
+  var m=s.match(/^(\d{1,2})(\+)?$/);if(!m)return -1;var n=parseInt(m[1],10);
+  return (n>=1&&n<=15)?n+(m[2]?0.5:0):-1}
+/* 定數模式：空＝不限、無效＝-1；全形數字與小數點也認 */
+function constVal(v){var s=String(v==null?"":v).trim().replace(/[０-９．]/g,function(ch){return ch==="．"?".":String.fromCharCode(ch.charCodeAt(0)-0xFEE0)}).replace(/\s+/g,"");
+  if(!s)return null;if(!/^\d+(\.\d+)?$/.test(s))return -1;return parseFloat(s)}
+function rangeState(){
+  var constMode=rangeMode==="constant";
+  var min=constMode?constVal($("fRangeMin").value):levelRank($("fRangeMin").value);
+  var max=constMode?constVal($("fRangeMax").value):levelRank($("fRangeMax").value);
+  return {constMode:constMode,min:min,max:max,
+    hasMin:min!=null&&min>=0,hasMax:max!=null&&max>=0,
+    minInvalid:min===-1,maxInvalid:max===-1,
+    reversed:min!=null&&min>=0&&max!=null&&max>=0&&min>max};
+}
+function buildRangeUI(){
+  var rg=rangeState(),btn=$("fRangeMode"),mn=$("fRangeMin"),mx=$("fRangeMax"),hint=$("fRangeHint");
+  $("fRangeLab").textContent=t("level");
+  btn.textContent=t("constant");btn.title=t("rangeModeTitle");
+  btn.classList.toggle("on",rg.constMode);btn.setAttribute("aria-pressed",rg.constMode?"true":"false");
+  mn.placeholder=rg.constMode?t("rangeConstMinPh"):t("rangeAny");
+  mx.placeholder=rg.constMode?t("rangeConstMaxPh"):t("rangeAny");
+  mn.setAttribute("aria-label",rg.constMode?t("rangeConstMin"):t("rangeLevelMin"));
+  mx.setAttribute("aria-label",rg.constMode?t("rangeConstMax"):t("rangeLevelMax"));
+  mn.setAttribute("aria-invalid",rg.minInvalid?"true":"false");
+  mx.setAttribute("aria-invalid",rg.maxInvalid?"true":"false");
+  if(rg.constMode){mn.removeAttribute("list");mx.removeAttribute("list");mn.setAttribute("inputmode","decimal");mx.setAttribute("inputmode","decimal");}
+  else{mn.setAttribute("list","fLevelOptions");mx.setAttribute("list","fLevelOptions");mn.removeAttribute("inputmode");mx.removeAttribute("inputmode");}
+  var linkTitle=rg.constMode?t("rangeLinkTitleConst"):t("rangeLinkTitleLevel");
+  $("fRangeLink").title=linkTitle;$("fRangeLink").setAttribute("aria-label",linkTitle);
+  var msg=(rg.minInvalid||rg.maxInvalid)?t(rg.constMode?"rangeInvalidConst":"rangeInvalidLevel")
+    :rg.reversed?t(rg.constMode?"rangeReversedConst":"rangeReversedLevel"):"";
+  hint.textContent=msg;hint.hidden=!msg;
+}
 function gradeBucket(g){if(!g)return "";return GRADES.indexOf(g)>=0?g:"BBB以下"}
 function buildChips(){
   $("fDiff").innerHTML='<span class="flab">'+t("difficulty")+'</span>'+DIFFS.map(function(d){
     return '<button class="chip'+(selDiff[d]?" on":"")+'" data-diff="'+esc(d)+'">'+esc(d)+'</button>';
+  }).join("");
+  $("fCat").innerHTML='<span class="flab">'+t("category")+'</span>'+catOptions.map(function(c){
+    return '<button class="chip'+(selCat[c]?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
   }).join("");
   $("fGrade").innerHTML='<span class="flab">'+t("grade")+'</span>'+GRADES.map(function(g){
     return '<button class="chip'+(selGrade[g]?" on":"")+'" data-grade="'+esc(g)+'">'+esc(g==="BBB以下"?t("bbbBelow"):g)+'</button>';
@@ -945,6 +1003,10 @@ function buildChips(){
   Array.prototype.forEach.call(document.querySelectorAll("#fGrade .chip"),function(el){
     el.onclick=function(){var g=el.getAttribute("data-grade");selGrade[g]=!selGrade[g];buildChips();renderAll();};
   });
+  Array.prototype.forEach.call(document.querySelectorAll("#fCat .chip"),function(el){
+    el.onclick=function(){var c=el.getAttribute("data-cat");selCat[c]=!selCat[c];buildChips();renderAll();};
+  });
+  buildRangeUI();
 }
 var selectCache={};
 function fillSelect(id,values,labelKey){
@@ -957,16 +1019,26 @@ function fillSelect(id,values,labelKey){
 function uniq(arr){var s={},o=[];arr.forEach(function(x){if(x&&!s[x]){s[x]=1;o.push(x)}});return o}
 function renderAll(){
   var q=$("fSearch").value.trim().toLowerCase();
-  var cat=$("fCat").value, lv=$("fLevel").value;
-  var cmin=parseFloat($("fConstMin").value), cmax=parseFloat($("fConstMax").value);
+  var anyDiff=DIFFS.some(function(d){return selDiff[d]});
+  var anyCat=catOptions.some(function(c){return selCat[c]});
   var anyGrade=GRADES.some(function(g){return selGrade[g]});
+  var rg=rangeState();buildRangeUI();
   var list=state.songs.filter(function(s){
-    if(!selDiff[s.diff])return false;
+    if(anyDiff&&!selDiff[s.diff])return false;
     if(q&&s.title.toLowerCase().indexOf(q)<0)return false;
-    if(cat&&s.cat!==cat)return false;
-    if(lv&&s.level!==lv)return false;
-    if(!isNaN(cmin)&&!(s.constant>=cmin))return false;
-    if(!isNaN(cmax)&&!(s.constant<=cmax))return false;
+    if(anyCat&&!selCat[s.cat])return false;
+    if(rg.constMode){
+      if(rg.hasMin||rg.hasMax){
+        if(isNaN(s.constant))return false;
+        if(rg.hasMin&&s.constant<rg.min-1e-9)return false;
+        if(rg.hasMax&&s.constant>rg.max+1e-9)return false;
+      }
+    }else if(rg.hasMin||rg.hasMax){
+      var lr=levelRank(s.level);
+      if(lr==null||lr<0)return false;
+      if(rg.hasMin&&lr<rg.min)return false;
+      if(rg.hasMax&&lr>rg.max)return false;
+    }
     if(anyGrade&&!selGrade[gradeBucket(s.grade)])return false;
     return true;
   });
@@ -1040,16 +1112,18 @@ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(
     window.scrollTo({top:0,behavior:"smooth"});
   };
 });
-["fSearch","fCat","fLevel","fConstMin","fConstMax","fSort"].forEach(function(id){
+["fSearch","fRangeMin","fRangeMax","fSort"].forEach(function(id){
   $(id).addEventListener("input",renderAll);$(id).addEventListener("change",renderAll);
 });
+$("fRangeMode").onclick=function(){rangeMode=rangeMode==="constant"?"level":"constant";$("fRangeMin").value="";$("fRangeMax").value="";buildRangeUI();renderAll();};
+$("fRangeLink").onclick=function(){$("fRangeMax").value=$("fRangeMin").value;renderAll();};
 ["tSearch","tRarity","tStatus"].forEach(function(id){
   $(id).addEventListener("input",renderTitles);$(id).addEventListener("change",renderTitles);
 });
 $("fClear").onclick=function(){
-  $("fSearch").value="";$("fCat").value="";$("fLevel").value="";
-  $("fConstMin").value="";$("fConstMax").value="";selGrade={};
-  DIFFS.forEach(function(d){selDiff[d]=true});buildChips();renderAll();
+  $("fSearch").value="";$("fRangeMin").value="";$("fRangeMax").value="";
+  selGrade={};selDiff={};selCat={};rangeMode="level";
+  buildChips();renderAll();
 };
 
 /* 試算 */
@@ -1184,8 +1258,10 @@ function openSettings(){
 function closeSettings(){$("settingsModal").hidden=true;}
 function renderAllPages(){
   renderBasic();renderGates();
-  fillSelect("fCat",uniq(state.songs.map(function(x){return x.cat})).sort());
-  fillSelect("fLevel",uniq(state.songs.map(function(x){return x.level})).sort(function(a,b){return parseFloat(a)-parseFloat(b)}));
+  catOptions=uniq(state.songs.map(function(x){return x.cat})).sort();
+  levelOptions=uniq(state.songs.map(function(x){return x.level})).filter(function(v){return levelRank(v)>0}).sort(function(a,b){return levelRank(a)-levelRank(b)});
+  $("fLevelOptions").innerHTML=levelOptions.map(function(v){return '<option value="'+esc(v)+'"></option>'}).join("");
+  buildChips();
   fillSelect("tRarity",uniq(state.titles.map(function(x){return x.rarity})),"allRarity");
   fillSelect("tStatus",uniq(state.titles.map(function(x){return x.status})),"allStatus");
   renderAll();renderTitles();
@@ -1231,7 +1307,7 @@ $("sheetClear").onclick=function(){
 
 /* ---------- load ---------- */
 applyStaticLang();
-fillSelect("fCat",[]);fillSelect("fLevel",[]);fillSelect("tRarity",[],"allRarity");fillSelect("tStatus",[],"allStatus");
+fillSelect("tRarity",[],"allRarity");fillSelect("tStatus",[],"allStatus");
 renderBasic();renderGates();buildChips();renderAll();renderTitles();calc();updateSync();
 $("langToggle").onclick=function(){
   LANG=LANG==="en"?"zh":"en";
