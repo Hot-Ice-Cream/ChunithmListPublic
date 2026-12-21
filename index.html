@@ -205,11 +205,13 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .b50-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:2px}
 .song .b50-meta .tag{flex:none}
 .song .b50-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.song .b50-score-row .score{font-size:15px;font-weight:700;color:#dbe3f5}
+.song .b50-badges{display:flex;align-items:center;gap:6px;margin-left:auto}
 .song .b50-fcaj{flex:none;font-size:12px;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:2px 8px;background:rgba(7,9,15,.86);text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .song .b50-fcaj.fc{color:#7ee2ff;border:1px solid rgba(126,226,255,.75)}
 .song .b50-fcaj.aj{color:#ffe14d;border:1px solid rgba(255,225,77,.85);box-shadow:0 0 10px rgba(255,214,10,.28)}
 .song .b50-meta .tag.ULTIMA{color:#fff;border:2px solid #ff1f3d;background:#050506;padding:1px 7px}
-.song .b50-rating{margin-left:auto;flex:none;font-size:13px;font-weight:900;color:#ffe14d;background:rgba(7,9,15,.82);border:1px solid rgba(255,225,77,.55);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)} .song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.song .b50-rating{margin-left:auto;flex:none;font-size:20px;letter-spacing:.01em;font-weight:900;color:#ffe14d;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)} .song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -410,7 +412,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-20</div>
+<div class="ver">範本版 v2026.12.21-23</div>
 
 <script>
 "use strict";
@@ -838,10 +840,10 @@ function renderBasic(){
     var rtag=!isNaN(srating)?'<span class="b50-rating" title="'+esc(t("songRating"))+'">★ '+srating.toFixed(2)+'</span>':"";
     var fctag=chart&&(chart.aj||chart.fc)?'<span class="b50-fcaj '+(chart.aj?"aj":"fc")+'" title="'+(chart.aj?"ALL JUSTICE":"FULL COMBO")+'">'+(chart.aj?"AJ":"FC")+'</span>':"";
     return '<div class="song">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
-      gradeHTML(g)+'</div>'+
+      '<span class="b50-badges">'+fctag+gradeHTML(g)+'</span></div>'+
       '<div class="title">'+esc(s[0])+'</div>'+
       '<div class="b50-meta">'+dtag+rtag+'</div>'+
-      '<div class="b50-score-row"><div class="score">'+fmtScore(s[1])+'</div>'+fctag+'</div></div>';
+      '<div class="b50-score-row"><div class="score">'+fmtScore(s[1])+'</div></div></div>';
   };
   $("bestGrid").innerHTML=b.best.length?b.best.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
   $("newGrid").innerHTML=b.new20.length?b.new20.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
@@ -1341,10 +1343,10 @@ function drawB50(b,imgs){
         x.shadowBlur=8;
       }
       var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100)/100:NaN;
-      if(!isNaN(brating)){x.font="900 20px 'Segoe UI',sans-serif";var rtxt="★ "+brating.toFixed(2);x.fillStyle="#ffe14d";x.fillText(rtxt,cx+cw-16-x.measureText(rtxt).width,cy+107);}
+      if(!isNaN(brating)){x.font="900 30px 'Segoe UI',sans-serif";var rtxt="★ "+brating.toFixed(2);x.fillStyle="#ffe14d";x.fillText(rtxt,cx+cw-16-x.measureText(rtxt).width,cy+107);}
       if(bchart&&(bchart.aj||bchart.fc)){
         var fctxt=bchart.aj?"AJ":"FC";x.font="900 17px 'Segoe UI',sans-serif";
-        var fcw=x.measureText(fctxt).width+18,fch=26,fcx=cx+cw-16-fcw,fcy=cy+112;
+        var fcw=x.measureText(fctxt).width+18,fch=26;var gg=gradeOf(s[1]);x.font="900 italic 24px 'Segoe UI',sans-serif";var gw=x.measureText(gg).width;var fcx=cx+cw-16-gw-8-fcw,fcy=cy+10;x.font="900 17px 'Segoe UI',sans-serif";
         x.shadowBlur=0;x.fillStyle="rgba(7,9,15,.88)";x.beginPath();
         if(x.roundRect)x.roundRect(fcx,fcy,fcw,fch,6);else x.rect(fcx,fcy,fcw,fch);
         x.fill();x.strokeStyle=bchart.aj?"rgba(255,225,77,.9)":"rgba(126,226,255,.8)";x.lineWidth=1.5;x.stroke();
@@ -1359,7 +1361,7 @@ function drawB50(b,imgs){
       while(title.length>1&&x.measureText(title).width>cw-32)title=title.slice(0,-1);
       if(title!==String(s[0]))title=title.slice(0,-1)+"…";
       x.fillText(title,cx+16,cy+74);
-      x.font="800 30px 'Segoe UI',sans-serif";
+      x.font="700 24px 'Segoe UI',sans-serif";x.fillStyle="#dbe3f5";
       x.fillText(fmtScore(s[1]),cx+16,cy+138);
       x.shadowBlur=0;
     });
