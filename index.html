@@ -199,7 +199,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .title,.song .score,.song .rank-no{text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .song .rank-no{color:#d7deef}
 /* B50 難度＋定數合併標籤固定列：如 MASTER 14.7，不隨曲名長度漂移 */
-.song{min-height:142px}
+.song{min-height:178px;padding-top:68px} /* 預留上方排名/Rank/FC AJ 列，避免 # 與曲名疊到 */
 .song .top{position:absolute;top:12px;left:14px;right:14px;align-items:flex-start;z-index:2}
 .song .title{flex:none;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .song .b50-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:2px}
@@ -413,7 +413,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-25</div>
+<div class="ver">範本版 v2026.12.21-26</div>
 
 <script>
 "use strict";
