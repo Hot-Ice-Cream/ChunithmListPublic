@@ -200,18 +200,19 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .rank-no{color:#d7deef}
 /* B50 難度＋定數合併標籤固定列：如 MASTER 14.7，不隨曲名長度漂移 */
 .song{min-height:142px}
-.song .top{position:absolute;top:12px;left:14px;right:14px}
+.song .top{position:absolute;top:12px;left:14px;right:14px;align-items:flex-start;z-index:2}
 .song .title{flex:none;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .song .b50-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:2px}
 .song .b50-meta .tag{flex:none}
 .song .b50-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .song .b50-score-row .score{font-size:15px;font-weight:700;color:#dbe3f5}
-.song .b50-badges{display:flex;align-items:center;gap:6px;margin-left:auto}
+.song .b50-badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:auto}
+.song.has-fcaj .title{padding-right:56px}
 .song .b50-fcaj{flex:none;font-size:12px;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:2px 8px;background:rgba(7,9,15,.86);text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .song .b50-fcaj.fc{color:#7ee2ff;border:1px solid rgba(126,226,255,.75)}
 .song .b50-fcaj.aj{color:#ffe14d;border:1px solid rgba(255,225,77,.85);box-shadow:0 0 10px rgba(255,214,10,.28)}
 .song .b50-meta .tag.ULTIMA{color:#fff;border:2px solid #ff1f3d;background:#050506;padding:1px 7px}
-.song .b50-rating{margin-left:auto;flex:none;font-size:20px;letter-spacing:.01em;font-weight:900;color:#ffe14d;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)} .song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.song .b50-rating{margin-left:auto;flex:none;font-size:24px;letter-spacing:.01em;font-weight:900;color:#ffe14d;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)} .song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -412,7 +413,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-23</div>
+<div class="ver">範本版 v2026.12.21-25</div>
 
 <script>
 "use strict";
@@ -837,10 +838,10 @@ function renderBasic(){
     var chart=b50Chart(s);
     var dtag=chart?'<span class="tag '+(chart.diff==="WORLD'S END"?"WE":chart.diff)+'">'+esc(chart.diff)+(!isNaN(chart.constant)?' '+chart.constant.toFixed(1):'')+'</span>':"";
     var srating=chart&&!isNaN(chart.constant)?Math.floor(playRating(chart.constant,s[1])*100)/100:NaN;
-    var rtag=!isNaN(srating)?'<span class="b50-rating" title="'+esc(t("songRating"))+'">★ '+srating.toFixed(2)+'</span>':"";
+    var rtag=!isNaN(srating)?'<span class="b50-rating" title="'+esc(t("songRating"))+'">'+srating.toFixed(2)+'</span>':"";
     var fctag=chart&&(chart.aj||chart.fc)?'<span class="b50-fcaj '+(chart.aj?"aj":"fc")+'" title="'+(chart.aj?"ALL JUSTICE":"FULL COMBO")+'">'+(chart.aj?"AJ":"FC")+'</span>':"";
-    return '<div class="song">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
-      '<span class="b50-badges">'+fctag+gradeHTML(g)+'</span></div>'+
+    return '<div class="song'+(fctag?' has-fcaj':'')+'">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
+      '<span class="b50-badges">'+gradeHTML(g)+fctag+'</span></div>'+
       '<div class="title">'+esc(s[0])+'</div>'+
       '<div class="b50-meta">'+dtag+rtag+'</div>'+
       '<div class="b50-score-row"><div class="score">'+fmtScore(s[1])+'</div></div></div>';
@@ -1343,10 +1344,10 @@ function drawB50(b,imgs){
         x.shadowBlur=8;
       }
       var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100)/100:NaN;
-      if(!isNaN(brating)){x.font="900 30px 'Segoe UI',sans-serif";var rtxt="★ "+brating.toFixed(2);x.fillStyle="#ffe14d";x.fillText(rtxt,cx+cw-16-x.measureText(rtxt).width,cy+107);}
+      if(!isNaN(brating)){x.font="900 36px 'Segoe UI',sans-serif";var rtxt=brating.toFixed(2);x.fillStyle="#ffe14d";x.fillText(rtxt,cx+cw-16-x.measureText(rtxt).width,cy+107);}
       if(bchart&&(bchart.aj||bchart.fc)){
         var fctxt=bchart.aj?"AJ":"FC";x.font="900 17px 'Segoe UI',sans-serif";
-        var fcw=x.measureText(fctxt).width+18,fch=26;var gg=gradeOf(s[1]);x.font="900 italic 24px 'Segoe UI',sans-serif";var gw=x.measureText(gg).width;var fcx=cx+cw-16-gw-8-fcw,fcy=cy+10;x.font="900 17px 'Segoe UI',sans-serif";
+        var fcw=x.measureText(fctxt).width+18,fch=26;var fcx=cx+cw-16-fcw,fcy=cy+42;
         x.shadowBlur=0;x.fillStyle="rgba(7,9,15,.88)";x.beginPath();
         if(x.roundRect)x.roundRect(fcx,fcy,fcw,fch,6);else x.rect(fcx,fcy,fcw,fch);
         x.fill();x.strokeStyle=bchart.aj?"rgba(255,225,77,.9)":"rgba(126,226,255,.8)";x.lineWidth=1.5;x.stroke();
@@ -1358,7 +1359,7 @@ function drawB50(b,imgs){
       x.fillText(g,cx+cw-16-x.measureText(g).width,cy+34);
       x.fillStyle="#f2f5ff";x.font="700 23px 'Segoe UI','Noto Sans TC',sans-serif";
       var title=String(s[0]);
-      while(title.length>1&&x.measureText(title).width>cw-32)title=title.slice(0,-1);
+      while(title.length>1&&x.measureText(title).width>cw-32-((bchart&&(bchart.aj||bchart.fc))?56:0))title=title.slice(0,-1);
       if(title!==String(s[0]))title=title.slice(0,-1)+"…";
       x.fillText(title,cx+16,cy+74);
       x.font="700 24px 'Segoe UI',sans-serif";x.fillStyle="#dbe3f5";
