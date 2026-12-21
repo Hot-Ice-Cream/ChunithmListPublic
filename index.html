@@ -66,7 +66,7 @@ h2 .note{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
 /* difficulty progress */
 .diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .diff{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px}
-.diff .name{font-weight:800;letter-spacing:.06em}
+.diff .name{display:flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.20);color:#fff;font-size:16px;font-weight:900;letter-spacing:.07em;line-height:1.2;white-space:nowrap;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,.55)}
 .diff .num{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
 .diff .num small{font-size:14px;color:var(--muted);font-weight:600}
 .bar{height:8px;border-radius:99px;background:#0a0e18;border:1px solid var(--line);overflow:hidden;margin-top:10px}
@@ -91,16 +91,19 @@ h2 .note{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
 .filters{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;gap:12px}
 .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .frow .flab{font-size:13px;color:var(--muted);font-weight:700;min-width:52px}
-.chip{border:1px solid var(--line);background:#0a0e18;color:var(--muted);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
-.chip.on{color:#0b0f1a;background:var(--cyan);border-color:var(--cyan)}
+.chip{border:1px solid var(--line);background:#0a0e18;color:#7f8aa5;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;opacity:.58;filter:saturate(.55);transition:opacity .18s,filter .18s,box-shadow .18s}
+.chip:hover{opacity:.85}
+.chip::before{content:"\2713";display:inline-block;width:0;overflow:hidden;opacity:0;vertical-align:-1px;transition:width .18s,opacity .18s}
+.chip.on{color:#0b0f1a;background:var(--cyan);border-color:#fff;opacity:1;filter:none;font-weight:900;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 14px rgba(56,225,255,.45)}
+.chip.on::before{width:1.15em;opacity:1}
 .chip[data-diff="BASIC"].on{background:var(--bas);border-color:var(--bas)}
 .chip[data-diff="ADVANCED"].on{background:var(--adv);border-color:var(--adv)}
 .chip[data-diff="EXPERT"].on{background:var(--exp);border-color:var(--exp);color:#fff}
 .chip[data-diff="MASTER"].on{background:var(--mas);border-color:var(--mas);color:#fff}
 .chip[data-diff="ULTIMA"]{color:#cfcfda;border-color:#33333c;padding-right:48px;background:repeating-linear-gradient(115deg,rgba(255,31,61,.5) 0 7px,transparent 7px 14px) right top/36px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
-.chip[data-diff="ULTIMA"].on{color:#fff;border-color:#f2f2f5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);padding-right:48px;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/36px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
-.chip[data-diff="WORLD'S END"]{color:#e6e2f5;border:2px solid transparent;background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#8f2438 0 8px,#8f5514 8px 16px,#8f7a14 16px 24px,#1f7a44 24px 32px,#1f6f8f 32px 40px,#35468f 40px 48px,#6e2b8f 48px 56px) border-box}
-.chip[data-diff="WORLD'S END"].on{color:#fff;border:2px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.5);background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 8px,#ff8a00 8px 16px,#ffd60a 16px 24px,#2ee66b 24px 32px,#38e1ff 32px 40px,#5e7bff 40px 48px,#c44dff 48px 56px) border-box}
+.chip[data-diff="ULTIMA"].on{color:#fff;border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,31,61,.7);padding-right:48px;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/36px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.chip[data-diff="WORLD'S END"]{color:#8b8fa3;border:3px solid transparent;padding:6px 13px;background:linear-gradient(180deg,#14101f,#070510) padding-box,repeating-linear-gradient(135deg,#5c1a26 0 9px,#5c3a10 9px 18px,#5c4d10 18px 27px,#174d2c 27px 36px,#174a5c 36px 45px,#232f5c 45px 54px,#471c5c 54px 63px) border-box}
+.chip[data-diff="WORLD'S END"].on{color:#fff;border:3px solid transparent;padding:6px 13px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9);box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,46,77,.6),0 0 24px rgba(56,225,255,.5);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) border-box}
 /* 等級／定數合併範圍（比照 maimai）：「定數」勾選切換模式，中間鎖鏈讓上限跟隨下限 */
 .range-wrap{display:inline-flex;align-items:center;gap:6px}
 .range-wrap input{width:92px;text-align:center;padding-left:8px;padding-right:8px}
@@ -117,17 +120,26 @@ input[type="number"]{width:92px}
 .empty b{color:var(--ink);font-size:17px;display:block;margin-bottom:6px}
 /* song list */
 .rows{display:grid;gap:8px}
+.row.flip{transition:transform .34s cubic-bezier(.22,.61,.36,1),opacity .34s ease;will-change:transform}
+.row.flip-in{animation:rowIn .3s ease both}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.row.flip{transition:none}.row.flip-in{animation:none}}
 .row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;flex-wrap:wrap}
 .row .main{flex:1;min-width:200px}
 .row .title{font-weight:700;overflow-wrap:anywhere}
 .row .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tag{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+.tag{border:1px solid var(--line);background:rgba(7,9,15,.78);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
 .tag.BASIC{color:var(--bas)} .tag.ADVANCED{color:var(--adv)} .tag.EXPERT{color:var(--exp)}
 .tag.MASTER{color:var(--mas)} /* WORLD'S END 仿官方：彩虹斜條紋邊框、深紫黑底、白字 */
-.tag.WE{color:#fff;border:2px solid transparent;background:linear-gradient(180deg,#1a1033,#070510) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 8px,#ff8a00 8px 16px,#ffd60a 16px 24px,#2ee66b 24px 32px,#38e1ff 32px 40px,#5e7bff 40px 48px,#c44dff 48px 56px) border-box}
+.tag.WE{color:#fff;border:2px solid transparent;padding:2px 9px;font-weight:900;text-shadow:0 1px 5px rgba(0,0,0,.9);box-shadow:0 0 10px rgba(255,46,77,.45),0 0 14px rgba(56,225,255,.35);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) border-box}
 /* ULTIMA 仿官方 TRACK 牌／ARE YOU READY：黑底、白字、右邊紅斜切條紋 */
 .tag.ULTIMA{color:#fff;border-color:#3a3a44;padding-right:34px;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/26px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
-.diff .name.ult-plate{display:inline-block;color:#fff;border:1px solid #3a3a44;border-radius:4px;padding:4px 56px 4px 14px;letter-spacing:.08em;background:repeating-linear-gradient(115deg,#ff1f3d 0 7px,transparent 7px 14px) right top/42px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.diff .name.BASIC{background:linear-gradient(180deg,#1fae52,#0d7033)}
+.diff .name.ADVANCED{background:linear-gradient(180deg,#d98a00,#9c5f00)}
+.diff .name.EXPERT{background:linear-gradient(180deg,#e03244,#a3121f)}
+.diff .name.MASTER{background:linear-gradient(180deg,#8b46e0,#5a24a3)}
+.diff .name.ULTIMA{border-color:#3a3a44;padding-right:54px;background:repeating-linear-gradient(115deg,#ff1f3d 0 8px,transparent 8px 16px) right top/42px 100% no-repeat,linear-gradient(180deg,#17171c,#050506)}
+.diff .name.WE{border:2px solid transparent;text-shadow:0 1px 5px rgba(0,0,0,.9);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) padding-box,repeating-linear-gradient(135deg,#ff2e4d 0 9px,#ff8a00 9px 18px,#ffd60a 18px 27px,#2ee66b 27px 36px,#38e1ff 36px 45px,#5e7bff 45px 54px,#c44dff 54px 63px) border-box}
 .tag.fc{color:#7ee2ff}.tag.aj{color:var(--yellow)}
 .row .right{text-align:right}
 .row .score{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -205,7 +217,11 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .modal .m-close{flex:none;border:1px solid var(--line);background:#0a0e18;border-radius:999px;width:40px;height:40px;font-size:18px;font-weight:800}
 .modal h4{margin:20px 0 8px;font-size:16px}
 .modal p{line-height:1.75;margin:6px 0}
-.modal .cond-lab{font-weight:800;color:var(--cyan)}
+.modal .cond-box{border:1px solid rgba(56,225,255,.5);background:linear-gradient(160deg,rgba(56,225,255,.12),rgba(10,14,24,.65));border-radius:14px;padding:11px 14px;margin:8px 0;line-height:1.75}
+.modal .cond-box.unlock{border-color:rgba(255,214,10,.55);background:linear-gradient(160deg,rgba(255,214,10,.13),rgba(10,14,24,.65))}
+.modal .cond-lab{display:inline-block;font-weight:900;background:var(--cyan);color:#04222b;border-radius:6px;padding:1px 9px;margin-right:7px;white-space:nowrap}
+.modal .cond-box.unlock .cond-lab{background:var(--yellow);color:#171200}
+.modal p.cond-lab{background:none;color:var(--cyan);padding:0}
 .song-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .song-chips span{border:1px solid var(--line);background:#0a0e18;border-radius:999px;padding:4px 11px;font-size:13px;overflow-wrap:anywhere}
 table.detail{width:100%;border-collapse:collapse;font-size:14px}
@@ -382,7 +398,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-8</div>
+<div class="ver">範本版 v2026.12.21-13</div>
 
 <script>
 "use strict";
@@ -421,11 +437,11 @@ team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
 syncLoading:"同步中…正在抓取你的試算表九個分頁",syncOk:"已同步你的試算表 · {time} 抓取 · 資料同步 {date}",syncNoSource:"尚未設定試算表，按「資料來源」貼上你的連結",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",
 syncPending:" · 全曲 / 稱號分頁是空的或抓不到",syncFail:"抓取失敗，請確認試算表連結、分享權限（知道連結的人可檢視）與九個分頁名稱；按「資料來源」可以修改或清除設定。",
 unlocked:"已解禁",locked:"未解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
-gateDetail:"詳情 ›",gateCondTitle:"解禁條件（官方）",gateDiscover:"發現條件",gateUnlock:"解放條件",gateSongs:"對象曲",
+gateDetail:"詳情 ›",gateCondTitle:"解禁條件（海外）",gateDiscover:"發現條件",gateUnlock:"解放條件",gateSongs:"對象曲",
 gateDiffTitle:"譜面難度詳情",gateRecord:"表格記錄",gateNoData:"待確認：尚未同步到全曲資料，無法顯示各難度等級／定數／分數。",
 gateSongMissing:"待確認：全曲資料裡找不到這首歌，無法顯示各難度詳情。",notPlayed:"未遊玩",
 gateClearNote:"開啟 GATE 後挑戰課題曲，通關時 Link GAUGE 仍有剩餘即解禁該曲。國際版的細節（人數、GAUGE 規則）待確認，以遊戲內顯示為準。",
-gateCondFoot:"條件依官方公開頁（日版）整理，國際版的開放與緩和時間可能不同，以遊戲內顯示為準。官方來源：",
+gateCondFoot:"來源：解放條件以官方日版公開頁為準；海外發現緩和依官方國際版公告（2026-10-22 Mate 起）；海外隱藏差異依 SilentBlue（待確認）。以遊戲內顯示為準。來源連結：",
 b50Empty:"尚無 B50 資料，同步試算表後顯示。",
 allCount:"共 {n} 張譜面（已同步 {total} 張）",
 allEmpty:"<b>尚無全曲成績</b>先按上方「資料來源」貼上你的試算表連結；已設定還看不到的話，檢查難度分頁名稱與分享權限後按「重新同步」。",
@@ -463,11 +479,11 @@ team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
 syncLoading:"Syncing… fetching all nine tabs of your spreadsheet",syncOk:"Synced with your spreadsheet · fetched {time} · data synced {date}",syncNoSource:"No spreadsheet set yet; use Data Source to paste your link",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",
 syncPending:" · All-song / title tabs are empty or unreachable",syncFail:"Fetch failed. Check the sheet link, sharing (anyone with the link can view), and the nine tab names; use Data Source to change or clear the setting.",
 unlocked:"Unlocked",locked:"Locked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
-gateDetail:"Details ›",gateCondTitle:"Unlock conditions (official)",gateDiscover:"Discovery",gateUnlock:"Unlock requirement",gateSongs:"Target songs",
+gateDetail:"Details ›",gateCondTitle:"Unlock conditions (international)",gateDiscover:"Discovery",gateUnlock:"Unlock requirement",gateSongs:"Target songs",
 gateDiffTitle:"Chart details by difficulty",gateRecord:"Sheet record",gateNoData:"TBC: all-song data has not synced yet, so per-difficulty level / constant / score cannot be shown.",
 gateSongMissing:"TBC: this song was not found in the all-song data, so per-difficulty details cannot be shown.",notPlayed:"Not played",
 gateClearNote:"After opening the GATE, challenge its song and clear it with Link GAUGE remaining to unlock the song. International-version details (player count, gauge rules) are TBC; follow the in-game display.",
-gateCondFoot:"Conditions are summarized from the official page (Japanese version); international-version timing and easing may differ. Official source: ",
+gateCondFoot:"Sources: unlock requirements follow the official Japanese page; international discovery easing follows the official international announcement (from 2026-10-22, Mate); hidden international differences follow SilentBlue (TBC). Follow the in-game display. Links: ",
 b50Empty:"No B50 data yet; shown after the spreadsheet syncs.",
 allCount:"{n} charts (synced {total})",
 allEmpty:"<b>No all-song scores yet</b>Paste your spreadsheet link via Data Source above. If already set, check difficulty tab names and sharing, then Resync.",
@@ -768,6 +784,18 @@ function parseGates(rows){
   return out.length?out:null;
 }
 
+/* B50 難度：基本資料只有曲名+分數，用全曲資料同曲名+同分數反查；查不到不顯示、不猜。
+   同曲同分多難度時取單曲 Rating 最高者（B50 本來就以 Rating 入選）。 */
+function b50Diff(s){
+  var key=normTitle(s[0]);
+  var cands=state.songs.filter(function(x){return normTitle(x.title)===key&&x.score===s[1];});
+  if(!cands.length)return "";
+  cands.sort(function(a,b){return ((b.rating||0)-(a.rating||0))||(DIFFS.indexOf(b.diff)-DIFFS.indexOf(a.diff));});
+  return cands[0].diff;
+}
+function diffTagHTML(diff){
+  return diff?'<span class="tag '+(diff==="WORLD'S END"?"WE":diff)+'">'+esc(diff)+'</span>':"";
+}
 /* ---------- render ---------- */
 function renderBasic(){
   var b=state.basic;
@@ -783,16 +811,18 @@ function renderBasic(){
   $("diffGrid").innerHTML=(b.diffStats.length?b.diffStats:DIFFS.slice(0,5).map(function(d){return [d,""];})).map(function(d){
     var m=String(d[1]).match(/(\d+)\s*\/\s*(\d+)/);
     var have=m?+m[1]:0,total=m?+m[2]:0,pct=total?Math.round(have/total*1000)/10:0;
-    return '<div class="diff"><div class="name'+(d[0]==="ULTIMA"?" ult-plate":"")+'"'+(d[0]==="ULTIMA"?"":' style="color:'+DIFF_COLOR[d[0]]+'"')+'>'+esc(d[0])+'</div>'+
+    return '<div class="diff"><div class="name '+(d[0]==="WORLD'S END"?"WE":d[0])+'">'+esc(d[0])+'</div>'+
       '<div class="num">'+(total?have.toLocaleString()+' <small>/ '+total.toLocaleString()+'</small>':"—")+'</div>'+
       '<div class="bar"><i style="width:'+pct+'%;background:'+DIFF_COLOR[d[0]]+'"></i></div>'+
       '<div class="pct">'+pct+'%</div></div>';
   }).join("");
   var card=function(s,i){
     var g=gradeOf(s[1]);
+    var diff=b50Diff(s);
+    var dtag=diff?" "+diffTagHTML(diff):"";
     return '<div class="song">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
       gradeHTML(g)+'</div>'+
-      '<div class="title">'+esc(s[0])+'</div>'+
+      '<div class="title">'+esc(s[0])+dtag+'</div>'+
       '<div class="score">'+fmtScore(s[1])+'</div></div>';
   };
   $("bestGrid").innerHTML=b.best.length?b.best.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
@@ -823,58 +853,59 @@ function gateBgHTML(g){
     '<img class="ver-bg" src="'+url+'" alt="CHUNITHM '+esc(g.version||g.gate)+' 主視覺" loading="lazy" decoding="async" '+
     'onerror="var t=this.closest(\'.gate\');t=t&&t.querySelector(\'.bg-tag\');if(t)t.textContent=\'BOSS 曲繪背景（版本圖缺）\';this.remove()"></span>';
 }
-/* Linked GATE 官方條件（info-chunithm.sega.jp/12052 日版公開頁整理；國際版時間/緩和可能不同） */
+/* Linked GATE 海外條件：解放=官方日版 info-chunithm.sega.jp/12052；發現緩和=官方國際版 info-chunithm.sega.com/4218（2026-10-22 Mate起）；海外隱藏差異=SilentBlue Linked VERSE（待確認） */
 var GATE_INFO={
-"ORIGIN":{discover:{zh:"原需完走地圖「VERSE ep. ORIGIN」；官方已緩和，不需完走地圖（國際版緩和時間待確認）。Linked VERSE 模式需 Rating 5.00 以上。",
- en:"Originally required completing the map “VERSE ep. ORIGIN”; officially eased so map completion is no longer required (international easing timing TBC). Linked VERSE mode requires Rating 5.00+."},
+"ORIGIN":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. ORIGIN」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。",
+ en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. ORIGIN” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+."},
  unlock:{zh:"把下列 30 首對象曲全部遊玩過（官方指定日期之後的遊玩才計），即可挑戰 GATE。",
  en:"Play all 30 target songs below (only plays after the official start date count) to challenge the GATE."},
  songs:["Invitation","After the rain","ＧＯ！ＧＯ！ラブリズム♥","The ether","Theme of SeelischTact","We Gonna Journey","Infantoon Fantasy","overcome","Counselor","Memories of Sun and Moon","Guilty","luna blu","幾四音-Ixion-","閃鋼のブリューナク","Grab your sword","Gate of Fate","My First Phone","こころここから","今ぞ♡崇め奉れ☆オマエらよ！！～姫の秘メタル渇望～","The wheel to the right","Anemone","Alma","リリーシア","STAR","砂漠のハンティングガール♡","Tango Rouge","昵懇レファレンス","Gustav Battle","Teriqma","怒槌"]},
-"AIR":{discover:{zh:"原需完走地圖「VERSE ep. AIR」；官方已緩和，不需完走地圖（國際版緩和時間待確認）。Linked VERSE 模式需 Rating 5.00 以上。",
- en:"Originally required completing the map “VERSE ep. AIR”; officially eased so map completion is no longer required (international easing timing TBC). Linked VERSE mode requires Rating 5.00+."},
- unlock:{zh:"在「クラス認定（Class Certification）」中，把同一個 CLASS 內的課程全部通關，即可挑戰 GATE。",
- en:"In Class Certification, clear every course within a single CLASS to challenge the GATE."},songs:[]},
-"STAR":{discover:{zh:"完走地圖「VERSE ep. STAR」即可發現。",en:"Complete the map “VERSE ep. STAR” to discover it."},
+"AIR":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. AIR」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。",
+ en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. AIR” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+."},
+ unlock:{zh:"在「クラス認定（Class Certification）」中，把同一個 CLASS 內的課程全部通關（CLASS EXTRA 除外），即可挑戰 GATE。",
+ en:"In Class Certification, clear every course within a single CLASS (excluding CLASS EXTRA) to challenge the GATE."},songs:[]},
+"STAR":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. STAR」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。但解放仍需到地圖「VERSE ep. STAR」Area 3 取得角色「観音寺 にこる／Mermaid♡Moment」並升到 Rank 15（見解放條件）。",en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. STAR” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+. However, unlocking still requires obtaining the character “観音寺 にこる／Mermaid♡Moment” in Area 3 of the map “VERSE ep. STAR” and raising her to rank 15 (see unlock requirement)."},
  unlock:{zh:"把角色「観音寺 にこる／Mermaid♡Moment」的角色等級升到 15，取得稱號「ポートレイトマフィア」，即可挑戰 GATE。",
  en:"Raise the character “観音寺 にこる／Mermaid♡Moment” to character rank 15 and obtain the title “ポートレイトマフィア” to challenge the GATE."},songs:[]},
-"AMAZON":{discover:{zh:"完走地圖「VERSE ep. AMAZON」即可發現。",en:"Complete the map “VERSE ep. AMAZON” to discover it."},
+"AMAZON":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. AMAZON」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。",en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. AMAZON” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+."},
  unlock:{zh:"把下列樂曲加入最愛，並從最愛資料夾選曲遊玩，即可挑戰 GATE。",
  en:"Add the songs below to favorites and play them selected from the favorites folder to challenge the GATE."},
  songs:["Climax","Killing Rhythm"]},
-"CRYSTAL":{discover:{zh:"完走地圖「VERSE ep. CRYSTAL」即可發現。",en:"Complete the map “VERSE ep. CRYSTAL” to discover it."},
- unlock:{zh:"裝備角色等級 26 以上的角色，遊玩團隊課程（チームコース）的第 3 首，即可挑戰 GATE。",
- en:"Set a character of rank 26 or higher and play the 3rd song of a team course to challenge the GATE."},songs:[]},
-"PARADISE":{discover:{zh:"完走地圖「VERSE ep. PARADISE」即可發現。",en:"Complete the map “VERSE ep. PARADISE” to discover it."},
+"CRYSTAL":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. CRYSTAL」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。",en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. CRYSTAL” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+."},
+ unlock:{zh:"先加入團隊（チーム），並裝備角色等級（Rank）26 以上的角色（以最終曲遊玩時判定），遊玩團隊課程（チームコース）的第 3 首，即可挑戰 GATE。",
+ en:"Join a team, set a character of rank 26 or higher (checked when playing the final song), and play the 3rd song of a team course to challenge the GATE."},songs:[]},
+"PARADISE":{discover:{zh:"海外（國際／亞洲版）：2026-10-22 Mate 起官方緩和發現條件，不需完走地圖「VERSE ep. PARADISE」即可發現（官方國際版公告）；解放條件不變。Linked VERSE 模式需 Rating 5.00 以上。",en:"International/Asia: from 2026-10-22 (Mate), discovery was officially eased — completing the map “VERSE ep. PARADISE” is no longer required (official international announcement); the unlock requirement is unchanged. Linked VERSE mode requires Rating 5.00+."},
  unlock:{zh:"從下表每個作曲者各選 1 首遊玩（共 5 位作曲者），即可挑戰 GATE。",
  en:"Play one song by each artist in the list below (5 artists total) to challenge the GATE."},
  songs:["光吉猛修：マツケンサンバⅡ / Burning Hearts ～炎のANGEL～ / キュアリアス光吉古牌 －祭－ / 怒槌 / 「四季」より「冬」",
  "穴山大輔：幻想即興曲 / 混沌を越えし我らが神聖なる調律主を讃えよ","Kai：Candyland Symphony / Rebellion",
  "水野健治：≠彡”/了→","大国奏音：月の光 / 封焔の135秒"]},
-"NEW":{discover:{zh:"完走地圖「VERSE ep. NEW」即可發現。",en:"Complete the map “VERSE ep. NEW” to discover it."},
- unlock:{zh:"把下列 Avatar 服裝全部裝備後遊玩樂曲，即可挑戰 GATE。",
- en:"Equip all of the avatar costume parts below and play a song to challenge the GATE."},
+"NEW":{discover:{zh:"海外仍需完走地圖「VERSE ep. NEW」才可發現。",en:"International/Asia: completing the map “VERSE ep. NEW” is still required to discover it."},
+ unlock:{zh:"裝備下列三件淀川沙音瑠 Avatar 裝備（服／ランドセル／頭）後遊玩樂曲，即可挑戰 GATE。任務期間結束後，裝備可於 CHUNITHM-NET 以道具交換取得（來源：SilentBlue，待確認）。",
+ en:"Equip all three 淀川沙音瑠 avatar parts below (outfit / randoseru / head) and play a song to challenge the GATE. After the mission period ends, the parts can be obtained via item exchange on CHUNITHM-NET (source: SilentBlue, TBC)."},
  songs:["淀川 沙音瑠の服","淀川 沙音瑠のランドセル","淀川 沙音瑠の頭"]},
-"SUN":{discover:{zh:"完走地圖「VERSE ep. SUN」即可發現。",en:"Complete the map “VERSE ep. SUN” to discover it."},
- unlock:{zh:"在全國對戰中遊玩下列樂曲，即可挑戰 GATE。國際版是否有全國對戰待確認，以遊戲內顯示為準。",
- en:"Play the songs below in National Matching to challenge the GATE. Whether the international version has National Matching is TBC; follow the in-game display."},
+"SUN":{discover:{zh:"海外仍需完走地圖「VERSE ep. SUN」才可發現。",en:"International/Asia: completing the map “VERSE ep. SUN” is still required to discover it."},
+ unlock:{zh:"日版條件：在全國對戰中遊玩下列 5 首樂曲。海外版無全國對戰，實際替代條件官方未公開（待確認）；下列 5 首為日版對象曲參考，以遊戲內顯示為準。",
+ en:"Japanese requirement: play the 5 songs below in National Matching. The international/Asia version has no National Matching and the actual substitute requirement is not officially published (TBC); the 5 songs below are the Japanese target songs for reference. Follow the in-game display."},
  songs:["I’m so Happy","Mutation","U&iVERSE -銀河鸞翔-","Stardust:RAY","RELOAD"]},
-"LUMINOUS":{discover:{zh:"完走地圖「VERSE ep. LUMINOUS」即可發現。",en:"Complete the map “VERSE ep. LUMINOUS” to discover it."},
- unlock:{zh:"通關隱藏地圖「Secret AREA：LUMINOUS」即可挑戰 GATE。官方已緩和：Rating 5.00 以上即會出現該隱藏地圖。",
- en:"Clear the hidden map “Secret AREA: LUMINOUS” to challenge the GATE. Officially eased: the hidden map appears at Rating 5.00+."},songs:[]},
-"VERSE":{discover:{zh:"完走地圖「VERSE ep. VERSE」即可發現。",en:"Complete the map “VERSE ep. VERSE” to discover it."},
- unlock:{zh:"從「定番のヒット楽曲」資料夾遊玩下列樂曲，即可挑戰 GATE。",
- en:"Play the songs below from the “定番のヒット楽曲” folder to challenge the GATE."},
+"LUMINOUS":{discover:{zh:"海外仍需完走地圖「VERSE ep. LUMINOUS」才可發現。",en:"International/Asia: completing the map “VERSE ep. LUMINOUS” is still required to discover it."},
+ unlock:{zh:"先完成 CHUNITHM Mission、集滿 100 氣球取得稱號「MISSION still in progress」，開啟隱藏地圖「Secret AREA：LUMINOUS」並通關該圖，即可挑戰 GATE。官方緩和：任務結束後 Rating 5.00 以上即會出現該隱藏地圖（海外是否適用待確認）。",
+ en:"First complete CHUNITHM Mission and collect 100 balloons to obtain the title “MISSION still in progress”, which opens the hidden map “Secret AREA: LUMINOUS”; clear that map to challenge the GATE. Official easing: after the mission ends, the hidden map appears at Rating 5.00+ (whether this applies internationally is TBC)."},songs:[]},
+"VERSE":{discover:{zh:"海外仍需完走地圖「VERSE ep. VERSE」才可發現。",en:"International/Asia: completing the map “VERSE ep. VERSE” is still required to discover it."},
+ unlock:{zh:"從「定番のヒット楽曲（定番ヒット楽曲）」資料夾遊玩下列 3 首樂曲，即可挑戰 GATE。",
+ en:"Play the 3 songs below from the “定番のヒット楽曲” folder to challenge the GATE."},
  songs:["メッちゅう殴打","Crossmythos Rhapsodia","Theatore Creatore"]},
 "X-VERSE":{discover:{zh:"發現與解放條件相同。",en:"Discovery and unlock requirements are the same."},
- unlock:{zh:"通關 Linked GATE ORIGIN～VERSE 的全部 GATE，即可挑戰。",
- en:"Clear every Linked GATE from ORIGIN through VERSE to challenge it."},songs:[]},
-"RE:VERSE":{discover:{zh:"發現與解放條件相同。",en:"Discovery and unlock requirements are the same."},
- unlock:{zh:"通關 Linked GATE ORIGIN～X-VERSE 的全部 GATE，並把下列 11 首「伝導楽曲」全部遊玩過，即可挑戰。",
- en:"Clear every Linked GATE from ORIGIN through X-VERSE and play all 11 “伝導楽曲” below to challenge it."},
+ unlock:{zh:"通關 Linked GATE ORIGIN～VERSE 的全部 GATE，即可挑戰（BOSS 曲 YOUNITHM）。國際版通關本 GATE 後解禁 PANDORA PARADOXXX、μ3，下一道出現隱藏地圖「Secret AREA: MUSIC GAME EX」（其餘 Linked MUSIC 在圖內）；完走該圖、取得全部 icon 後即可挑戰 RE:VERSE（YOUNITHM ULTIMA）。",
+ en:"Clear every Linked GATE from ORIGIN through VERSE to challenge it (BOSS song YOUNITHM). International: clearing this GATE unlocks PANDORA PARADOXXX and μ3, and the hidden map “Secret AREA: MUSIC GAME EX” appears next (the other Linked MUSIC songs are inside it); complete that map and obtain all icons to challenge RE:VERSE (YOUNITHM ULTIMA)."},songs:[]},
+"RE:VERSE":{discover:{zh:"國際版：通關 X-VERSE 後出現隱藏地圖「Secret AREA: MUSIC GAME EX」，完走該圖即可發現。官方未公開此隱藏條件（來源：SilentBlue Linked VERSE 國際／亞洲版條目，待確認）。",
+ en:"International: after clearing X-VERSE, the hidden map “Secret AREA: MUSIC GAME EX” appears; complete that map to discover it. This hidden requirement is not officially published (source: SilentBlue Linked VERSE international/Asia entry, TBC)."},
+ unlock:{zh:"國際版：通關 X-VERSE 後解禁 PANDORA PARADOXXX、μ3，完走隱藏地圖「Secret AREA: MUSIC GAME EX」、取得全部 icon 後即可挑戰（YOUNITHM ULTIMA）；不必另外遊玩 PANDORA PARADOXXX 與 μ3，也不是日版的遊玩全部 11 首伝導楽曲。下列 11 首僅為地圖內 Linked MUSIC 參考清單（來源：SilentBlue，待確認）。",
+ en:"International: clearing X-VERSE unlocks PANDORA PARADOXXX and μ3; complete the hidden map “Secret AREA: MUSIC GAME EX” and obtain all icons to challenge it (YOUNITHM ULTIMA). You do not need to play PANDORA PARADOXXX and μ3 separately, and it is not the Japanese requirement to play all 11 伝導楽曲. The 11 songs below are only a reference list of the Linked MUSIC inside the map (source: SilentBlue, TBC)."},
  songs:["PANDORA PARADOXXX","ALTER EGO","μ3","Marigold","†渚の小悪魔ラヴリィ～レイディオ†","glory MAX -to the MAXimum-","聖者の息吹","DESTRUCTION 3,2,1","超MANJIラッシュ","Ré：Ré","Lips XTC -Sorist Remix-"]},
 "UNIVERSE":{discover:{zh:"發現與解放條件相同。",en:"Discovery and unlock requirements are the same."},
- unlock:{zh:"通關 Linked GATE RE:VERSE 且 Link GAUGE 仍有剩餘，即可挑戰。官方已緩和：1 人通關即可（原為 4 人配對全員剩餘 GAUGE）。國際版細節待確認。",
- en:"Clear Linked GATE RE:VERSE with Link GAUGE remaining to challenge it. Officially eased to a solo clear (originally a 4-player match with everyone surviving). International details TBC."},songs:[]}
+ unlock:{zh:"海外版為單人挑戰：通關 Linked GATE RE:VERSE 時，結束時 Link GAUGE 需達門檻才算通關，並可立即挑戰 Melodiniq。Melodiniq 的難度以 RE:VERSE 選擇之難度為基準。門檻數值隨 Link LEVEL 緩和，官方未公開（待確認），以遊戲內顯示為準。",
+ en:"International/Asia is a solo challenge: when clearing Linked GATE RE:VERSE, the Link GAUGE at the end must reach a threshold for the clear to count, and Melodiniq can then be challenged immediately. Melodiniq's difficulty is based on the difficulty selected for RE:VERSE. The threshold eases with Link LEVEL and is not officially published (TBC); follow the in-game display."},songs:[]}
 };
 var openGateIndex=-1;
 function gateNote(g){var n=String(g.note||"").trim();return /play\s*count/i.test(n)?"":n;}
@@ -931,8 +962,8 @@ function openGateDetail(i){
     (g.grade?" "+gradeHTML(g.grade):"")+
     (gateNote(g)?' <span style="color:var(--muted)">'+esc(gateNote(g))+'</span>':"");
   var cond=info?
-    '<p><span class="cond-lab">'+esc(t("gateDiscover"))+'：</span>'+esc(info.discover[LANG]||info.discover.zh)+'</p>'+
-    '<p><span class="cond-lab">'+esc(t("gateUnlock"))+'：</span>'+esc(info.unlock[LANG]||info.unlock.zh)+'</p>'+
+    '<div class="cond-box"><span class="cond-lab">'+esc(t("gateDiscover"))+'</span>'+esc(info.discover[LANG]||info.discover.zh)+'</div>'+
+    '<div class="cond-box unlock"><span class="cond-lab">'+esc(t("gateUnlock"))+'</span>'+esc(info.unlock[LANG]||info.unlock.zh)+'</div>'+
     (info.songs.length?'<p class="cond-lab" style="margin-bottom:0">'+esc(t("gateSongs"))+'</p><div class="song-chips">'+
       info.songs.map(function(x){return '<span>'+esc(x)+'</span>';}).join("")+'</div>':"")
     :'<p>'+esc(t("tbc"))+'</p>';
@@ -940,7 +971,7 @@ function openGateDetail(i){
     '<h4>'+esc(t("gateRecord"))+'</h4><p>'+record+'</p>'+
     '<h4>'+esc(t("gateCondTitle"))+'</h4>'+cond+'<p>'+esc(t("gateClearNote"))+'</p>'+
     '<h4>'+esc(t("gateDiffTitle"))+'</h4>'+gateDiffRows(g)+
-    '<p class="m-foot">'+esc(t("gateCondFoot"))+'<a href="https://info-chunithm.sega.jp/12052/" target="_blank" rel="noopener">info-chunithm.sega.jp/12052</a></p>';
+    '<p class="m-foot">'+esc(t("gateCondFoot"))+'<a href="https://info-chunithm.sega.jp/12052/" target="_blank" rel="noopener">info-chunithm.sega.jp/12052</a> · <a href="https://info-chunithm.sega.com/4218/" target="_blank" rel="noopener">info-chunithm.sega.com/4218</a> · <a href="https://silentblue.remywiki.com/CHUNITHM:Linked_VERSE" target="_blank" rel="noopener">SilentBlue Linked VERSE</a></p>';
   $("gateModal").hidden=false;
   $("gateModalClose").focus();
 }
@@ -1017,6 +1048,45 @@ function fillSelect(id,values,labelKey){
   el.value=cur;
 }
 function uniq(arr){var s={},o=[];arr.forEach(function(x){if(x&&!s[x]){s[x]=1;o.push(x)}});return o}
+/* 全曲篩選／排序 FLIP 平滑動畫（比照 maimai 全曲）：留下的列滑到新位置、新出現的淡入；尊重 prefers-reduced-motion */
+var flipReduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function flipCapture(){
+  if(flipReduced)return null;
+  var box=$("allRows");if(!box||!box.children.length)return null;
+  var page=$("page-all");if(page&&!page.classList.contains("on"))return null;
+  var pos={},n=0;
+  Array.prototype.forEach.call(box.querySelectorAll(".row[data-key]"),function(el){
+    if(n>=160)return;
+    var r=el.getBoundingClientRect();
+    if(r.bottom<-80||r.top>window.innerHeight+80)return;
+    pos[el.getAttribute("data-key")]={x:r.left,y:r.top};n++;
+  });
+  return n?pos:null;
+}
+function flipPlay(pos){
+  if(!pos||flipReduced)return;
+  var box=$("allRows"),fresh=0;
+  Array.prototype.forEach.call(box.querySelectorAll(".row[data-key]"),function(el){
+    var r=el.getBoundingClientRect();
+    if(r.bottom<-80||r.top>window.innerHeight+240)return;
+    var old=pos[el.getAttribute("data-key")];
+    if(old){
+      var dx=old.x-r.left,dy=old.y-r.top;
+      if(Math.abs(dx)>1||Math.abs(dy)>1){
+        el.style.transform="translate("+dx+"px,"+dy+"px)";
+        el.style.opacity=".55";
+        requestAnimationFrame(function(){requestAnimationFrame(function(){
+          el.classList.add("flip");el.style.transform="";el.style.opacity="";
+          setTimeout(function(){el.classList.remove("flip");},380);
+        });});
+      }
+    }else{
+      el.style.animationDelay=Math.min(fresh*14,196)+"ms";fresh++;
+      el.classList.add("flip-in");
+      setTimeout(function(){el.classList.remove("flip-in");el.style.animationDelay="";},560);
+    }
+  });
+}
 function renderAll(){
   var q=$("fSearch").value.trim().toLowerCase();
   var anyDiff=DIFFS.some(function(d){return selDiff[d]});
@@ -1060,9 +1130,10 @@ function renderAll(){
     $("allRows").innerHTML="";return;
   }
   empty.hidden=true;
+  var flipPos=flipCapture();
   $("allRows").innerHTML=list.slice(0,600).map(function(s){
     var dc=s.diff==="WORLD'S END"?"WE":s.diff;
-    return '<div class="row">'+jacketHTML(s.title,"thumb")+'<div class="main"><div class="title">'+esc(s.title)+'</div>'+
+    return '<div class="row" data-key="'+esc(s.diff+"|"+s.title)+'">'+jacketHTML(s.title,"thumb")+'<div class="main"><div class="title">'+esc(s.title)+'</div>'+
       '<div class="meta"><span class="tag '+dc+'">'+esc(s.diff)+'</span>'+
       (s.level?'<span>Lv '+esc(s.level)+'</span>':"")+
       (!isNaN(s.constant)?'<span>'+t("constant")+' '+s.constant.toFixed(1)+'</span>':"")+
@@ -1074,6 +1145,7 @@ function renderAll(){
       (!isNaN(s.rating)?'<div class="rt">'+t("songRating")+' '+s.rating.toFixed(2)+'</div>':"")+
       '</div></div>';
   }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+'</div>':"");
+  flipPlay(flipPos);
 }
 function renderTitles(){
   var q=$("tSearch").value.trim().toLowerCase();
@@ -1209,6 +1281,32 @@ function drawB50(b,imgs){
       x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=8;
       x.fillStyle="#d7deef";x.font="800 20px 'Segoe UI',sans-serif";
       x.fillText("#"+(i+1),cx+16,cy+32);
+      var bdiff=b50Diff(s);
+      if(bdiff){
+        x.shadowBlur=0;
+        x.font="900 17px 'Segoe UI',sans-serif";
+        var tw=x.measureText(bdiff).width,padR=bdiff==="ULTIMA"?34:12,bw=tw+12+padR,bh=26;
+        var bx=cx+16+x.measureText("#"+(i+1)).width+12,by=cy+12;
+        x.save();x.beginPath();
+        if(x.roundRect)x.roundRect(bx,by,bw,bh,6);else x.rect(bx,by,bw,bh);
+        x.clip();
+        var fills={BASIC:"#0d7033",ADVANCED:"#9c5f00",EXPERT:"#a3121f",MASTER:"#5a24a3",ULTIMA:"#050506"};
+        if(bdiff==="WORLD'S END"){
+          var cols=["#ff2e4d","#ff8a00","#ffd60a","#2ee66b","#38e1ff","#5e7bff","#c44dff"];
+          for(var k=-1;k<10;k++){x.fillStyle=cols[((k%7)+7)%7];x.save();x.translate(bx+k*16,by);x.transform(1,0,-0.6,1,0,0);x.fillRect(0,0,16,bh);x.restore();}
+          x.fillStyle="rgba(0,0,0,.42)";x.fillRect(bx,by,bw,bh);
+        }else{
+          x.fillStyle=fills[bdiff]||"#0a0e18";x.fillRect(bx,by,bw,bh);
+          if(bdiff==="ULTIMA"){x.fillStyle="#ff1f3d";for(var k2=0;k2<3;k2++){x.save();x.translate(bx+bw-34+k2*14,by);x.transform(1,0,-0.55,1,0,0);x.fillRect(0,0,7,bh);x.restore();}}
+        }
+        x.restore();
+        x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.5;x.beginPath();
+        if(x.roundRect)x.roundRect(bx,by,bw,bh,6);else x.rect(bx,by,bw,bh);
+        x.stroke();
+        x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=6;
+        x.fillStyle="#fff";x.fillText(bdiff,bx+12,by+19);
+        x.shadowBlur=8;
+      }
       var g=gradeOf(s[1]);
       x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
       x.font="900 italic 24px 'Segoe UI',sans-serif";
