@@ -363,7 +363,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-1</div>
+<div class="ver">範本版 v2026.12.21-2</div>
 
 <script>
 "use strict";
@@ -510,7 +510,7 @@ function updateSync(){
   }else if(state.syncState==="warn"){
     line.className="sync-line warn";
     $("syncText").textContent=t("syncFail");
-  }else if(state.syncState==="nosource"){
+  }else if(state.syncState==="nosource"&&!SHEET_ID){
     line.className="sync-line warn";
     $("syncText").textContent=t("syncNoSource");
   }else{
@@ -652,7 +652,7 @@ function fetchBasic(){
       };
       return tryRow(0,0);
     };});
-    return jobs.reduce(function(p,j){return p.then(function(){return j;});},Promise.resolve())
+    return jobs.reduce(function(p,j){return p.then(function(){return j();});},Promise.resolve())
       .then(function(){return rows;});
   });
 }
@@ -752,8 +752,8 @@ function parseGates(rows){
 /* ---------- render ---------- */
 function renderBasic(){
   var b=state.basic;
-  $("playerName").textContent=b.player||(LANG==="en"?"No data source set":"尚未設定資料來源");
-  $("playerTeam").textContent=b.team?(t("team")+b.team):(b.player?"":(LANG==="en"?"Paste your Google Sheets link to show your own data":"貼上你的 Google 試算表連結，變成你自己的資料"));
+  $("playerName").textContent=b.player||(SHEET_ID?(LANG==="en"?"Data source set":"已設定資料來源"):(LANG==="en"?"No data source set":"尚未設定資料來源"));
+  $("playerTeam").textContent=b.team?(t("team")+b.team):((b.player||SHEET_ID)?"":(LANG==="en"?"Paste your Google Sheets link to show your own data":"貼上你的 Google 試算表連結，變成你自己的資料"));
   $("ratingVal").textContent=b.rating||"—";
   $("ratingSub").textContent=b.bestTitle?(t("best")+b.bestTitle):"";
   $("statLv").textContent=b.lv?("Lv."+b.lv):"—";
@@ -1201,6 +1201,7 @@ $("sheetApply").onclick=function(){
   if(id===SHEET_ID&&state.live){settingsMsg(t("errSame"),"m-err");return;}
   var prev=SHEET_ID;
   SHEET_ID=id;
+  renderBasic();updateSync();
   $("sheetApply").disabled=true;$("sheetClear").disabled=true;
   settingsMsg(t("applying"));
   syncScores(function(ok,failed){
@@ -1208,13 +1209,13 @@ $("sheetApply").onclick=function(){
     if(ok){
       try{localStorage.setItem("chunithm-template-sheet-id",id);}catch(e){}
       settingsMsg(failed?t("appliedPartial",{n:failed}):t("appliedOk"),failed?"m-err":"m-ok");
-      updateSync();
+      renderAllPages();updateSync();
     }else{
       SHEET_ID=prev;
       state.failedCount=0;
       state.syncState=state.live?"ok":(prev?"warn":"nosource");
       settingsMsg(t("errFetch"),"m-err");
-      updateSync();
+      renderBasic();updateSync();
     }
   });
 };
