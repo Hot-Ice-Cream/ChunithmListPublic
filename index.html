@@ -398,7 +398,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-13</div>
+<div class="ver">範本版 v2026.12.21-14</div>
 
 <script>
 "use strict";
@@ -446,7 +446,7 @@ b50Empty:"尚無 B50 資料，同步試算表後顯示。",
 allCount:"共 {n} 張譜面（已同步 {total} 張）",
 allEmpty:"<b>尚無全曲成績</b>先按上方「資料來源」貼上你的試算表連結；已設定還看不到的話，檢查難度分頁名稱與分享權限後按「重新同步」。",
 allNoMatch:"<b>沒有符合的譜面</b>換個篩選條件試試。",show600:"只顯示前 600 張，請用篩選縮小範圍。",
-titleNote:"共 {n} 個",titleCount:"符合 {n} 個",
+titleNote:"共 {n} 個",titleCount:"符合 {n} 個",titleObtained:"已取得 {n} 個",unobtained:"未取得",
 titleEmpty:"<b>尚無稱號清單</b>先按上方「資料來源」貼上你的試算表連結；已設定還看不到的話，檢查「稱號」分頁名稱與分享權限後按「重新同步」。",
 titleNoMatch:"<b>沒有符合的稱號</b>換個關鍵字試試。",synced:"同步 ",
 settings:"⚙ 資料來源",sourceNone:"目前：尚未設定",sourceCustom:"目前：你的試算表",
@@ -488,7 +488,7 @@ b50Empty:"No B50 data yet; shown after the spreadsheet syncs.",
 allCount:"{n} charts (synced {total})",
 allEmpty:"<b>No all-song scores yet</b>Paste your spreadsheet link via Data Source above. If already set, check difficulty tab names and sharing, then Resync.",
 allNoMatch:"<b>No matching charts</b>Try different filters.",show600:"Showing the first 600 only; narrow it down with filters.",
-titleNote:"{n} total",titleCount:"{n} matching",
+titleNote:"{n} total",titleCount:"{n} matching",titleObtained:"{n} obtained",unobtained:"Not obtained",
 titleEmpty:"<b>No titles yet</b>Paste your spreadsheet link via Data Source above. If already set, check the Titles tab name and sharing, then Resync.",
 titleNoMatch:"<b>No matching titles</b>Try another keyword.",synced:"Synced ",
 settings:"⚙ Data Source",sourceNone:"Current: not set",sourceCustom:"Current: your spreadsheet",
@@ -513,6 +513,7 @@ function statusText(v){
   if(/未解禁/.test(v))return t("locked");
   if(/已解禁|解禁済/.test(v))return t("unlocked");
   if(/待確認/.test(v))return t("tbc");
+  if(/未取得/.test(v))return t("unobtained");
   if(/已取得|取得済/.test(v))return t("obtained");
   return v;
 }
@@ -1147,31 +1148,47 @@ function renderAll(){
   }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+'</div>':"");
   flipPlay(flipPos);
 }
+function allTitles(){
+  var map={},out=[];
+  state.titles.forEach(function(x){var k=x.title+"|"+x.rarity;if(!map[k]){map[k]=1;out.push(x);}});
+  state.songs.forEach(function(sg){
+    if(["EXPERT","MASTER","ULTIMA"].indexOf(sg.diff)<0)return;
+    var rarity="ALL JUSTICE（"+sg.diff+"）",k=sg.title+"|"+rarity;
+    if(map[k])return;map[k]=1;
+    out.push({title:sg.title,rarity:rarity,status:sg.aj?"已取得":"未取得",cond:sg.diff+" ALL JUSTICE"});
+  });
+  [["THE ACHIEVER／RATING 17.25","Platinum","Rating 17.25"],["THE ACHIEVER／RATING 17.50","Platinum","Rating 17.50"],["Beyond the Rainbow ††Mate††","Platinum","Mate Rating 17.00"]].forEach(function(x){
+    var k=x[0]+"|"+x[1];if(!map[k]){map[k]=1;out.push({title:x[0],rarity:x[1],status:"未取得",cond:x[2]});}
+  });
+  return out;
+}
 function renderTitles(){
   var q=$("tSearch").value.trim().toLowerCase();
   var rar=$("tRarity").value, st=$("tStatus").value;
-  var list=state.titles.filter(function(t){
+  var all=allTitles();
+  var list=all.filter(function(t){
     if(q&&t.title.toLowerCase().indexOf(q)<0)return false;
     if(rar&&t.rarity!==rar)return false;
     if(st&&t.status!==st)return false;
     return true;
   });
-  $("titleNote").textContent=state.titles.length?t("titleNote",{n:state.titles.length}):"";
-  $("titleCount").textContent=state.titles.length?t("titleCount",{n:list.length}):"";
+  $("titleNote").textContent=all.length?t("titleNote",{n:all.length})+" · "+t("titleObtained",{n:all.filter(function(x){return /已取得/.test(x.status)}).length}):"";
+  $("titleCount").textContent=all.length?t("titleCount",{n:list.length}):"";
   var empty=$("titleEmpty");
-  if(!state.titles.length){
+  if(!all.length){
     empty.hidden=false;
     empty.innerHTML=t("titleEmpty");
     $("titleGrid").innerHTML="";return;
   }
   empty.hidden=list.length>0;
   if(!list.length)empty.innerHTML=t("titleNoMatch");
-  $("titleGrid").innerHTML=list.map(function(t){
+  $("titleGrid").innerHTML=list.slice(0,600).map(function(t){
     return '<div class="tcard"><div class="t">'+esc(t.title)+'</div><div class="m">'+
       (t.rarity?'<span class="tag">'+esc(t.rarity)+'</span>':"")+
       (t.status?'<span class="tag '+( /已取得|取得済/.test(t.status)?"aj":"")+'">'+esc(statusText(t.status))+'</span>':"")+
+      (t.cond?'<span>'+esc(t.cond)+'</span>':"")+
       '</div></div>';
-  }).join("");
+  }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+"</div>":"");
 }
 
 /* tabs */
