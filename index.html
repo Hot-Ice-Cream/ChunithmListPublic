@@ -198,6 +198,14 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song>*:not(.jacket-bg){position:relative;z-index:1}
 .song .title,.song .score,.song .rank-no{text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .song .rank-no{color:#d7deef}
+/* B50 難度＋定數固定列：曲名保留兩行高，難度靠左、定數靠右，不隨曲名長度漂移 */
+.song{min-height:142px}
+.song .top{position:absolute;top:12px;left:14px;right:14px}
+.song .title{flex:none;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.song .b50-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:2px}
+.song .b50-meta .tag{flex:none}
+.song .b50-meta .tag.ULTIMA{padding-right:28px;background-size:22px 100%,auto}
+.song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -398,7 +406,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-14</div>
+<div class="ver">範本版 v2026.12.21-15</div>
 
 <script>
 "use strict";
@@ -787,13 +795,14 @@ function parseGates(rows){
 
 /* B50 難度：基本資料只有曲名+分數，用全曲資料同曲名+同分數反查；查不到不顯示、不猜。
    同曲同分多難度時取單曲 Rating 最高者（B50 本來就以 Rating 入選）。 */
-function b50Diff(s){
+function b50Chart(s){
   var key=normTitle(s[0]);
   var cands=state.songs.filter(function(x){return normTitle(x.title)===key&&x.score===s[1];});
-  if(!cands.length)return "";
+  if(!cands.length)return null;
   cands.sort(function(a,b){return ((b.rating||0)-(a.rating||0))||(DIFFS.indexOf(b.diff)-DIFFS.indexOf(a.diff));});
-  return cands[0].diff;
+  return cands[0];
 }
+function b50Diff(s){var c=b50Chart(s);return c?c.diff:"";}
 function diffTagHTML(diff){
   return diff?'<span class="tag '+(diff==="WORLD'S END"?"WE":diff)+'">'+esc(diff)+'</span>':"";
 }
@@ -819,11 +828,13 @@ function renderBasic(){
   }).join("");
   var card=function(s,i){
     var g=gradeOf(s[1]);
-    var diff=b50Diff(s);
-    var dtag=diff?" "+diffTagHTML(diff):"";
+    var chart=b50Chart(s);
+    var dtag=chart?diffTagHTML(chart.diff):"";
+    var ctag=(chart&&!isNaN(chart.constant))?'<span class="b50-const">'+esc(t("constant"))+' '+chart.constant.toFixed(1)+'</span>':"";
     return '<div class="song">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
       gradeHTML(g)+'</div>'+
-      '<div class="title">'+esc(s[0])+dtag+'</div>'+
+      '<div class="title">'+esc(s[0])+'</div>'+
+      '<div class="b50-meta">'+dtag+ctag+'</div>'+
       '<div class="score">'+fmtScore(s[1])+'</div></div>';
   };
   $("bestGrid").innerHTML=b.best.length?b.best.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
@@ -1247,7 +1258,7 @@ $("dlPng").onclick=function(){
   });
 };
 function drawB50(b,imgs){
-  var W=1600,cols=5,cw=(W-80-(cols-1)*14)/cols,ch=118;
+  var W=1600,cols=5,cw=(W-80-(cols-1)*14)/cols,ch=146;
   var rowsBest=Math.ceil(b.best.length/cols),rowsNew=Math.ceil(b.new20.length/cols);
   var H=210+rowsBest*(ch+14)+70+rowsNew*(ch+14)+60;
   var cv=document.createElement("canvas");cv.width=W;cv.height=H;
@@ -1298,12 +1309,12 @@ function drawB50(b,imgs){
       x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=8;
       x.fillStyle="#d7deef";x.font="800 20px 'Segoe UI',sans-serif";
       x.fillText("#"+(i+1),cx+16,cy+32);
-      var bdiff=b50Diff(s);
+      var bchart=b50Chart(s),bdiff=bchart?bchart.diff:"",metaX=cx+16;
       if(bdiff){
         x.shadowBlur=0;
         x.font="900 17px 'Segoe UI',sans-serif";
         var tw=x.measureText(bdiff).width,padR=bdiff==="ULTIMA"?34:12,bw=tw+12+padR,bh=26;
-        var bx=cx+16+x.measureText("#"+(i+1)).width+12,by=cy+12;
+        var bx=cx+16,by=cy+88;metaX=bx+bw+8;
         x.save();x.beginPath();
         if(x.roundRect)x.roundRect(bx,by,bw,bh,6);else x.rect(bx,by,bw,bh);
         x.clip();
@@ -1324,6 +1335,16 @@ function drawB50(b,imgs){
         x.fillStyle="#fff";x.fillText(bdiff,bx+12,by+19);
         x.shadowBlur=8;
       }
+      if(bchart&&!isNaN(bchart.constant)){
+        var ctxt=t("constant")+" "+bchart.constant.toFixed(1);
+        x.shadowBlur=0;x.font="900 17px 'Segoe UI','Noto Sans TC',sans-serif";
+        var cw2=x.measureText(ctxt).width+24;
+        x.fillStyle="rgba(7,9,15,.78)";x.beginPath();
+        if(x.roundRect)x.roundRect(metaX,cy+88,cw2,26,6);else x.rect(metaX,cy+88,cw2,26);
+        x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.5;x.stroke();
+        x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=6;x.fillStyle="#d7deef";
+        x.fillText(ctxt,metaX+12,cy+107);x.shadowBlur=8;
+      }
       var g=gradeOf(s[1]);
       x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
       x.font="900 italic 24px 'Segoe UI',sans-serif";
@@ -1332,9 +1353,9 @@ function drawB50(b,imgs){
       var title=String(s[0]);
       while(title.length>1&&x.measureText(title).width>cw-32)title=title.slice(0,-1);
       if(title!==String(s[0]))title=title.slice(0,-1)+"…";
-      x.fillText(title,cx+16,cy+68);
+      x.fillText(title,cx+16,cy+74);
       x.font="800 30px 'Segoe UI',sans-serif";
-      x.fillText(fmtScore(s[1]),cx+16,cy+104);
+      x.fillText(fmtScore(s[1]),cx+16,cy+138);
       x.shadowBlur=0;
     });
     return y0+18+Math.ceil(list.length/cols)*(ch+14);
