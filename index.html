@@ -85,7 +85,7 @@ h2 .note{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
 .grade{font-weight:900;font-style:italic;padding:2px 9px;border-radius:8px;font-size:14px;background:#0a0e18;border:1px solid var(--line);white-space:nowrap}
 .g-SSSplus{background:#0a0e18;border-color:#4a3a12}
 .g-SSSplus .grade-txt{background-image:linear-gradient(90deg,#ff5da2,#ffb020,#38e1ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.g-SSS{color:var(--sss)} .g-SSplus,.g-SS{color:var(--ss)} .g-Splus,.g-S{color:#7ee2ff}
+.g-SSS{background:#0a0e18;border-color:#6b5578} .g-SSS .grade-txt{background-image:linear-gradient(90deg,#ff8fc7,#ffe9a8,#8fe8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent} .g-SSplus,.g-SS{color:var(--ss)} .g-Splus,.g-S{color:#7ee2ff}
 .g-AAA,.g-AA,.g-A{color:#8dffb0} .g-other{color:var(--muted)}
 /* filters */
 .filters{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;gap:12px}
@@ -432,7 +432,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-28</div>
+<div class="ver">範本版 v2026.12.21-29</div>
 
 <script>
 "use strict";
@@ -1370,7 +1370,7 @@ function drawB50(b,imgs){
       if(!isNaN(brating)){x.font="900 27px 'Segoe UI',sans-serif";x.fillStyle="#ffe14d";centerTxt(brating.toFixed(2),cy+68);}
       var g=gradeOf(s[1]);
       x.font="900 italic 22px 'Segoe UI',sans-serif";
-      x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
+      if(g==="SSS+"||g==="SSS"){var gg=x.createLinearGradient(railCx-32,0,railCx+32,0);if(g==="SSS+"){gg.addColorStop(0,"#ff5da2");gg.addColorStop(.5,"#ffb020");gg.addColorStop(1,"#38e1ff");}else{gg.addColorStop(0,"#ff8fc7");gg.addColorStop(.5,"#ffe9a8");gg.addColorStop(1,"#8fe8ff");}x.fillStyle=gg;}else x.fillStyle=g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
       centerTxt(g,cy+96);
       if(bchart&&(bchart.aj||bchart.fc)){
         var fctxt=bchart.aj?"AJ":"FC";x.font="900 17px 'Segoe UI',sans-serif";
