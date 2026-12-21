@@ -201,7 +201,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 /* B50 左窄欄（排名/rating/FC AJ/難度/定數）＋右曲繪；卡片邊框顏色依難度作提示 */
 .b50-grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
 @media(max-width:760px){.b50-grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}}
-.song{--diffc:var(--line);padding:0;min-height:154px;flex-direction:row;gap:0;align-items:stretch;justify-content:flex-start;border:2px solid var(--diffc);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.28)}
+.song{--diffc:var(--line);padding:0;min-height:164px;flex-direction:row;gap:0;align-items:stretch;justify-content:flex-start;border:2px solid var(--diffc);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.28)}
 .song::after{display:none}
 .song.diff-BASIC{--diffc:var(--bas)} .song.diff-ADVANCED{--diffc:var(--adv)} .song.diff-EXPERT{--diffc:var(--exp)}
 .song.diff-MASTER{--diffc:var(--mas)} .song.diff-ULTIMA{--diffc:var(--ult)}
@@ -213,7 +213,8 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song.diff-MASTER .b50-rail{background:linear-gradient(180deg,rgba(180,107,255,.24),rgba(90,36,163,.34))}
 .song.diff-ULTIMA .b50-rail{background:repeating-linear-gradient(115deg,rgba(255,31,61,.35) 0 6px,transparent 6px 12px) right top/14px 100% no-repeat,linear-gradient(180deg,#1a1a20,#050506)}
 .song.diff-WE .b50-rail{background:linear-gradient(180deg,rgba(196,77,255,.22),rgba(56,225,255,.16));border-right:1px solid rgba(255,255,255,.35)}
-.song .b50-rail .rank-no{font-size:12px}
+.song .b50-rail .rank-no{font-size:18px;line-height:1.1;font-weight:900}
+.song .b50-rail .grade{font-size:13px;padding:1px 6px}
 .song .b50-rating{flex:none;font-size:20px;line-height:1.05;letter-spacing:0;font-weight:900;color:#ffe14d;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .song .b50-fcaj{flex:none;font-size:12px;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:1px 7px;background:rgba(7,9,15,.86);text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .song .b50-fcaj.fc{color:#7ee2ff;border:1px solid rgba(126,226,255,.75)}
@@ -228,9 +229,9 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .b50-main{flex:1;min-width:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10px 12px}
 .song .b50-main::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,15,.10),rgba(7,9,15,.38) 52%,rgba(7,9,15,.86));pointer-events:none}
 .song .b50-main>*:not(.jacket-bg){position:relative;z-index:1}
-.song .title{flex:none;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.song .b50-score-row{display:flex;align-items:center;gap:8px;min-height:30px}
-.song .b50-score-row .score{font-size:15px;font-weight:700;color:#dbe3f5}
+.song .title{flex:none;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .b50-score-row{display:flex;align-items:center;gap:8px;min-height:32px}
+.song .b50-score-row .score{font-size:24px;line-height:1.1;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -431,7 +432,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-27</div>
+<div class="ver">範本版 v2026.12.21-28</div>
 
 <script>
 "use strict";
@@ -861,11 +862,11 @@ function renderBasic(){
     var dtag=chart?'<span class="b50-diff">'+esc(chart.diff)+'</span>':"";
     var ctag=chart&&!isNaN(chart.constant)?'<span class="b50-const">'+chart.constant.toFixed(1)+'</span>':"";
     return '<div class="song'+(diffCls?' diff-'+diffCls:'')+'">'+
-      '<div class="b50-rail"><span class="rank-no">#'+(i+1)+'</span>'+rtag+
+      '<div class="b50-rail"><span class="rank-no">#'+(i+1)+'</span>'+rtag+gradeHTML(g)+
       '<span class="b50-fcaj-slot">'+fctag+'</span><span class="b50-rail-spacer"></span>'+dtag+ctag+'</div>'+
       '<div class="b50-main">'+jacketHTML(s[0],"jacket-bg")+
-      '<div class="title">'+esc(s[0])+'</div>'+
-      '<div class="b50-score-row">'+gradeHTML(g)+'<div class="score">'+fmtScore(s[1])+'</div></div></div></div>';
+      '<div class="b50-score-row"><div class="score">'+fmtScore(s[1])+'</div></div>'+
+      '<div class="title">'+esc(s[0])+'</div></div></div>';
   };
   $("bestGrid").innerHTML=b.best.length?b.best.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
   $("newGrid").innerHTML=b.new20.length?b.new20.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
@@ -1288,7 +1289,7 @@ $("dlPng").onclick=function(){
   });
 };
 function drawB50(b,imgs){
-  var W=1600,cols=5,cw=(W-80-(cols-1)*14)/cols,ch=168;
+  var W=1600,cols=5,cw=(W-80-(cols-1)*14)/cols,ch=184;
   var rowsBest=Math.ceil(b.best.length/cols),rowsNew=Math.ceil(b.new20.length/cols);
   var H=210+rowsBest*(ch+14)+70+rowsNew*(ch+14)+60;
   var cv=document.createElement("canvas");cv.width=W;cv.height=H;
@@ -1363,13 +1364,17 @@ function drawB50(b,imgs){
       x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=8;
       var railCx=cx+railW/2;
       function centerTxt(txt,yy){x.fillText(txt,railCx-x.measureText(txt).width/2,yy);}
-      x.fillStyle="#d7deef";x.font="800 19px 'Segoe UI',sans-serif";
-      centerTxt("#"+(i+1),cy+30);
+      x.fillStyle="#d7deef";x.font="900 26px 'Segoe UI',sans-serif";
+      centerTxt("#"+(i+1),cy+34);
       var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100)/100:NaN;
-      if(!isNaN(brating)){x.font="900 27px 'Segoe UI',sans-serif";x.fillStyle="#ffe14d";centerTxt(brating.toFixed(2),cy+62);}
+      if(!isNaN(brating)){x.font="900 27px 'Segoe UI',sans-serif";x.fillStyle="#ffe14d";centerTxt(brating.toFixed(2),cy+68);}
+      var g=gradeOf(s[1]);
+      x.font="900 italic 22px 'Segoe UI',sans-serif";
+      x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
+      centerTxt(g,cy+96);
       if(bchart&&(bchart.aj||bchart.fc)){
         var fctxt=bchart.aj?"AJ":"FC";x.font="900 17px 'Segoe UI',sans-serif";
-        var fcw=x.measureText(fctxt).width+18,fch=26;var fcx=railCx-fcw/2,fcy=cy+74;
+        var fcw=x.measureText(fctxt).width+18,fch=26;var fcx=railCx-fcw/2,fcy=cy+104;
         x.shadowBlur=0;x.fillStyle="rgba(7,9,15,.88)";x.beginPath();
         if(x.roundRect)x.roundRect(fcx,fcy,fcw,fch,6);else x.rect(fcx,fcy,fcw,fch);
         x.fill();x.strokeStyle=bchart.aj?"rgba(255,225,77,.9)":"rgba(126,226,255,.8)";x.lineWidth=1.5;x.stroke();
@@ -1385,24 +1390,13 @@ function drawB50(b,imgs){
         x.font="900 28px 'Segoe UI',sans-serif";x.fillStyle="#fff";
         centerTxt(bchart.constant.toFixed(1),cy+ch-10);
       }
-      /* 右側：曲名（最多兩行）＋ Rank/分數 */
+      /* 右側：分數上方放大、曲名靠下一行刪節號 */
+      x.font="900 30px 'Segoe UI',sans-serif";x.fillStyle="#fff";
+      x.fillText(fmtScore(s[1]),mx+12,cy+38);
       x.fillStyle="#f2f5ff";x.font="700 22px 'Segoe UI','Noto Sans TC',sans-serif";
-      var title=String(s[0]),maxTw=mw-24,lines=[];
-      var rest=title;
-      while(rest.length&&lines.length<2){
-        var lo=1,hi=rest.length;
-        while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(x.measureText(rest.slice(0,mid)).width<=maxTw)lo=mid;else hi=mid-1;}
-        lines.push(rest.slice(0,lo));rest=rest.slice(lo);
-      }
-      if(rest.length){var last=lines[1]||lines[0];while(last.length>1&&x.measureText(last+"…").width>maxTw)last=last.slice(0,-1);lines[lines.length-1]=last+"…";}
-      lines.forEach(function(ln,li){x.fillText(ln,mx+12,cy+ch-74+li*27);});
-      var g=gradeOf(s[1]);
-      x.font="900 italic 24px 'Segoe UI',sans-serif";
-      x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
-      x.fillText(g,mx+12,cy+ch-16);
-      var gw=x.measureText(g).width;
-      x.font="700 21px 'Segoe UI',sans-serif";x.fillStyle="#dbe3f5";
-      x.fillText(fmtScore(s[1]),mx+12+gw+12,cy+ch-16);
+      var title=String(s[0]),maxTw=mw-24;
+      if(x.measureText(title).width>maxTw){while(title.length>1&&x.measureText(title+"…").width>maxTw)title=title.slice(0,-1);title=title+"…";}
+      x.fillText(title,mx+12,cy+ch-16);
       x.shadowBlur=0;
     });
     return y0+18+Math.ceil(list.length/cols)*(ch+14);
