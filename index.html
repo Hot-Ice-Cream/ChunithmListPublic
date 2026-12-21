@@ -205,7 +205,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .b50-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:2px}
 .song .b50-meta .tag{flex:none}
 .song .b50-meta .tag.ULTIMA{color:#fff;border:2px solid #ff1f3d;background:#050506;padding:1px 7px}
-.song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.song .b50-rating{margin-left:auto;flex:none;font-size:13px;font-weight:900;color:#ffe14d;background:rgba(7,9,15,.82);border:1px solid rgba(255,225,77,.55);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)} .song .b50-const{margin-left:auto;flex:none;font-size:12.5px;font-weight:800;color:#d7deef;background:rgba(7,9,15,.78);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -406,7 +406,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-18</div>
+<div class="ver">範本版 v2026.12.21-19</div>
 
 <script>
 "use strict";
@@ -830,10 +830,12 @@ function renderBasic(){
     var g=gradeOf(s[1]);
     var chart=b50Chart(s);
     var dtag=chart?'<span class="tag '+(chart.diff==="WORLD'S END"?"WE":chart.diff)+'">'+esc(chart.diff)+(!isNaN(chart.constant)?' '+chart.constant.toFixed(1):'')+'</span>':"";
+    var srating=chart&&!isNaN(chart.constant)?Math.floor(playRating(chart.constant,s[1])*100)/100:NaN;
+    var rtag=!isNaN(srating)?'<span class="b50-rating" title="'+esc(t("songRating"))+'">★ '+srating.toFixed(2)+'</span>':"";
     return '<div class="song">'+jacketHTML(s[0],"jacket-bg")+'<div class="top"><span class="rank-no">#'+(i+1)+'</span>'+
       gradeHTML(g)+'</div>'+
       '<div class="title">'+esc(s[0])+'</div>'+
-      '<div class="b50-meta">'+dtag+'</div>'+
+      '<div class="b50-meta">'+dtag+rtag+'</div>'+
       '<div class="score">'+fmtScore(s[1])+'</div></div>';
   };
   $("bestGrid").innerHTML=b.best.length?b.best.map(card).join(""):'<div class="empty">'+esc(t("b50Empty"))+'</div>';
@@ -1333,6 +1335,8 @@ function drawB50(b,imgs){
         x.fillStyle="#fff";x.fillText(blabel,bx+12,by+19);
         x.shadowBlur=8;
       }
+      var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100)/100:NaN;
+      if(!isNaN(brating)){x.font="900 20px 'Segoe UI',sans-serif";var rtxt="★ "+brating.toFixed(2);x.fillStyle="#ffe14d";x.fillText(rtxt,cx+cw-16-x.measureText(rtxt).width,cy+107);}
       var g=gradeOf(s[1]);
       x.fillStyle=g.indexOf("SSS")===0?"#ffe14d":g.indexOf("SS")===0?"#ffd60a":"#7ee2ff";
       x.font="900 italic 24px 'Segoe UI',sans-serif";
