@@ -233,6 +233,28 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .song .title{flex:none;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .song .b50-score-row{display:flex;align-items:center;gap:8px;min-height:32px}
 .song .b50-score-row .score{font-size:24px;line-height:1.1;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+/* B50 全部裝置固定5格：container query units 依格寬等比例縮放（舊瀏覽器用下方斷點 fallback） */
+.b50-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.9cqw,10px);container-type:inline-size}
+@media(max-width:760px){.b50-grid{gap:5px}.song{min-height:118px;border-radius:9px}.song .b50-rail{width:44px;gap:3px;padding:7px 2px 6px}.song .b50-rail .rank-no{font-size:13px}.song .b50-rating{font-size:14px}.song .b50-rail .grade{font-size:10px;padding:1px 4px}.song .b50-fcaj{font-size:9px;padding:1px 4px}.song .b50-fcaj-slot{min-height:16px}.song .b50-diff{font-size:7.5px}.song.diff-ADVANCED .b50-diff,.song.diff-WE .b50-diff{font-size:7px}.song .b50-const{font-size:15px}.song .b50-main{gap:2px;padding:6px 7px}.song .b50-score-row{min-height:0}.song .b50-score-row .score{font-size:13px;white-space:nowrap;letter-spacing:-.03em}.song .title{font-size:11px}}
+@media(max-width:480px){.b50-grid{gap:4px}.song{min-height:96px;border-radius:7px;border-width:1px}.song .b50-rail{width:29px;gap:2px;padding:5px 1px}.song .b50-rail .rank-no{font-size:10px}.song .b50-rating{font-size:10.5px}.song .b50-rail .grade{font-size:8px;padding:0 3px;border-radius:5px}.song .b50-fcaj{font-size:8px;padding:0 3px;border-radius:4px}.song .b50-fcaj-slot{min-height:14px}.song .b50-diff{font-size:6.5px;letter-spacing:0}.song.diff-ADVANCED .b50-diff,.song.diff-WE .b50-diff{font-size:6px}.song .b50-const{font-size:10.5px}.song .b50-main{gap:1px;padding:4px 3px}.song .b50-score-row .score{font-size:6.8px}.song .title{font-size:8px}}
+@supports (width:1cqw){
+.b50-grid{gap:clamp(4px,.9cqw,10px)}
+.song{min-height:clamp(96px,16cqw,164px);border-radius:clamp(7px,1.2cqw,14px);border-width:clamp(1px,.18cqw,2px)}
+.song .b50-rail{width:clamp(29px,7cqw,64px);gap:clamp(2px,.45cqw,5px);padding:clamp(5px,.9cqw,10px) 2px clamp(5px,.8cqw,9px)}
+.song .b50-rail .rank-no{font-size:clamp(10px,1.6cqw,18px)}
+.song .b50-rating{font-size:clamp(10.5px,2.2cqw,20px)}
+.song .b50-rail .grade{font-size:clamp(8px,1.15cqw,13px);padding:1px clamp(3px,.55cqw,6px);border-radius:clamp(5px,.7cqw,8px)}
+.song .b50-fcaj{font-size:clamp(8px,1.05cqw,12px);padding:1px clamp(3px,.6cqw,7px);border-radius:clamp(4px,.55cqw,6px)}
+.song .b50-fcaj-slot{min-height:clamp(14px,1.9cqw,22px)}
+.song .b50-diff{font-size:clamp(6.5px,.9cqw,10px)}
+.song.diff-ADVANCED .b50-diff,.song.diff-WE .b50-diff{font-size:clamp(6px,.8cqw,9px)}
+.song .b50-const{font-size:clamp(10.5px,1.85cqw,21px)}
+.song .b50-main{gap:clamp(1px,.35cqw,4px);padding:clamp(4px,.9cqw,10px) clamp(3px,1.05cqw,12px)}
+.song .b50-score-row{min-height:0}
+.song .b50-score-row .score{font-size:min(24px,max(6.8px,calc(2.6cqw - 2.5px)));white-space:nowrap;letter-spacing:-.03em}
+.song .title{font-size:clamp(8px,1.4cqw,16px)}
+}
+
 .gate .thumb{width:72px;height:72px;border-radius:12px}
 .gate .thumb .jacket-fallback{font-size:32px}
 @media(max-width:560px){.gate .thumb{width:56px;height:56px}.thumb{width:46px;height:46px}}
@@ -433,7 +455,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.21-30</div>
+<div class="ver">範本版 v2026.12.21-31</div>
 
 <script>
 "use strict";
