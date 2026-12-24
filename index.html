@@ -278,6 +278,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .gate.locked .gver{background:rgba(10,14,24,.55);border-color:#2c3650;color:#66738f}
 .gate.tbc .gver{border-style:dashed;border-color:#8a94ad;color:#c3cde2}
 .detail-hint{align-self:center;background:rgba(7,9,15,.88);border-color:#39435c;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+@media(min-width:641px){.gate-bg img.ver-bg.ver-origin{transform:translateX(-46px) scale(1.8);transform-origin:61% 50%}}
 @media(max-width:640px){.gate-bg img.ver-bg{width:96%;right:0;opacity:.42}.gate-id{min-width:118px}.gate .gver{font-size:16px;padding:2px 11px 3px}}
 .modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
 .modal-overlay[hidden]{display:none}
@@ -469,7 +470,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.24-1</div>
+<div class="ver">範本版 v2026.12.24-2</div>
 
 <script>
 "use strict";
@@ -930,7 +931,7 @@ function gateBgHTML(g){
   var url=GATE_BG[String(g.gate||"").trim().toUpperCase()];
   if(!url) return jacketHTML(g.song,"gate-bg");
   return '<span class="gate-bg">'+jacketHTML(g.song,"gate-bg")+
-    '<img class="ver-bg" src="'+url+'" alt="CHUNITHM '+esc(g.version||g.gate)+' 主視覺" loading="lazy" decoding="async" '+
+    '<img class="ver-bg'+(String(g.gate||"").trim().toUpperCase()==="ORIGIN"?" ver-origin":"")+'" src="'+url+'" alt="CHUNITHM '+esc(g.version||g.gate)+' 主視覺" loading="lazy" decoding="async" '+
     'onerror="var t=this.closest(\'.gate\');t=t&&t.querySelector(\'.bg-tag\');if(t)t.textContent=\'BOSS 曲繪背景（版本圖缺）\';this.remove()"></span>';
 }
 /* Linked GATE 海外條件：解放=官方日版 info-chunithm.sega.jp/12052；發現緩和=官方國際版 info-chunithm.sega.com/4218（2026-10-22 Mate起）；海外隱藏差異=SilentBlue Linked VERSE（待確認） */
