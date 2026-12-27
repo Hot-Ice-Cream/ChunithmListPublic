@@ -482,7 +482,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-7</div>
+<div class="ver">小工具版 v2026.12.27-8</div>
 
 <script>
 "use strict";
@@ -958,7 +958,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-7",
+    version:version||"小工具版 v2026.12.27-8",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1081,7 +1081,7 @@ function renderBasic(){
     var g=gradeOf(s[1]);
     var chart=b50Chart(s);
     var diffCls=chart?(chart.diff==="WORLD'S END"?"WE":chart.diff):"";
-    var srating=chart&&!isNaN(chart.constant)?Math.floor(playRating(chart.constant,s[1])*100)/100:NaN;
+    var srating=chart&&!isNaN(chart.constant)?Math.floor(playRating(chart.constant,s[1])*100+1e-7)/100:NaN;
     var rtag=!isNaN(srating)?'<span class="b50-rating" title="'+esc(t("songRating"))+'">'+srating.toFixed(2)+'</span>':"";
     var fctag=chart&&(chart.aj||chart.fc)?'<span class="b50-fcaj '+(chart.aj?"aj":"fc")+'" title="'+(chart.aj?"ALL JUSTICE":"FULL COMBO")+'">'+(chart.aj?"AJ":"FC")+'</span>':"";
     var dtag=chart?'<span class="b50-diff">'+esc(chart.diff)+'</span>':"";
@@ -1592,7 +1592,7 @@ function drawB50(b,imgs){
       function centerTxt(txt,yy){x.fillText(txt,railCx-x.measureText(txt).width/2,yy);}
       x.fillStyle="#d7deef";x.font="900 26px 'Segoe UI',sans-serif";
       centerTxt("#"+(i+1),cy+34);
-      var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100)/100:NaN;
+      var brating=bchart&&!isNaN(bchart.constant)?Math.floor(playRating(bchart.constant,s[1])*100+1e-7)/100:NaN;
       if(!isNaN(brating)){x.font="900 27px 'Segoe UI',sans-serif";x.fillStyle="#ffe14d";centerTxt(brating.toFixed(2),cy+68);}
       var g=gradeOf(s[1]);
       x.font="900 italic 22px 'Segoe UI',sans-serif";
