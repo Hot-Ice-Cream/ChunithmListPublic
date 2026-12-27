@@ -332,7 +332,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
         <div class="stat"><div class="lab" data-i18n="charts">有成績譜面</div><div class="val" id="statCharts">—</div></div>
       </div>
     </div>
-    <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">尚未設定試算表</span></span><button class="resync-btn" id="resyncBtn" type="button" data-i18n="resync" disabled>重新同步</button><button class="resync-btn" id="settingsBtn" type="button" data-i18n="settings">⚙ 資料來源</button><span id="sourceTag"></span></div>
+    <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">尚未設定試算表</span></span><button class="resync-btn" id="resyncBtn" type="button" data-i18n="resync" disabled>重新同步</button><button class="resync-btn" id="settingsBtn" type="button" data-i18n="settings">⚙ 資料來源</button><button class="resync-btn" id="bookmarkClear" type="button" data-i18n="clearBookmark" hidden>清除書籤資料</button><span id="sourceTag"></span></div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -458,6 +458,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div class="m-actions">
       <button class="btn primary" id="sheetApply" type="button" data-i18n="applySheet">套用並同步</button>
       <button class="btn" id="sheetClear" type="button" data-i18n="clearSheet">清除設定（回到空白）</button>
+      <button class="btn" id="bookmarkClearSettings" type="button" data-i18n="clearBookmark">清除書籤資料</button>
     </div>
     <h4 data-i18n="formatTitle">試算表格式（九個分頁，名稱要一模一樣）</h4>
     <div data-i18n-html="settingsFormat"></div>
@@ -470,7 +471,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <div id="gateModalBody"></div>
   </div>
 </div>
-<div class="ver">範本版 v2026.12.27-1</div>
+<div class="ver">範本版 v2026.12.27-2</div>
 
 <script>
 "use strict";
@@ -485,7 +486,7 @@ var JACKETS=[["B.B.K.K.B.K.K.","d739ba44da6798a0"],["Reach For The Stars","90589
 /* 範本版空資料（未設定試算表時顯示） */
 var EMPTY_BASIC={syncDate:"",lastPlay:"",player:"",lv:"",team:"",rating:"",bestTitle:"",
   op:"",playCount:"",diffStats:[],totalStat:"",best:[],new20:[]};
-var state = { basic:EMPTY_BASIC, songs:[], titles:[], gates:[], live:false, liveSourceId:"", syncState:"nosource", syncedAt:"", failedCount:0, format:"" };
+var state = { basic:EMPTY_BASIC, songs:[], titles:[], gates:[], live:false, liveSourceId:"", syncState:"nosource", syncedAt:"", failedCount:0, format:"", sourceKind:"", bookmarkAt:"" };
 /* ---------- i18n（中文為主，右上角切換，localStorage 記住） ---------- */
 var LANG="zh";
 try{var savedLang=localStorage.getItem("chunithm-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
@@ -506,7 +507,7 @@ all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",gateNote:"Link
 gateExplain:"每個 GATE 對應一個舊版本，達成官方條件開啟 GATE 後，挑戰課題曲並在 Link GAUGE 剩餘下通關即可解禁。點任一條可以看解禁條件與各難度詳情。",
 foot:"這是範本版：按上方「資料來源」貼上你自己的 Google 試算表連結（單頁版／九個分頁格式見設定說明），網站就會顯示你的資料。試算表 ID 只記在你這個瀏覽器裡，資料由瀏覽器直接向 Google 抓取。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。",
 team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
-syncLoading:"同步中…正在抓取你的試算表",syncOk:"已同步你的試算表 · {time} 抓取 · 資料同步 {date}",syncNoSource:"尚未設定試算表，按「資料來源」貼上你的連結",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",syncPartialSingle:"部分同步：單頁版有 {n} 個區段缺失，缺的資料可能不是最新 · {time} 抓取",fmtSingle:"單頁版",fmtTabs:"分頁版",
+syncLoading:"同步中…正在抓取你的試算表",syncOk:"已同步你的試算表 · {time} 抓取 · 資料同步 {date}",syncNoSource:"尚未設定試算表，按「資料來源」貼上你的連結",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",syncPartialSingle:"部分同步：單頁版有 {n} 個區段缺失，缺的資料可能不是最新 · {time} 抓取",fmtSingle:"單頁版",fmtTabs:"分頁版",syncBookmark:"書籤傳入（單頁版）· {time}",syncBookmarkPartial:" · 有 {n} 個區段缺失",syncBookmarkWaiting:"等待書籤傳入資料…",sourceBookmark:"目前：書籤傳入資料",clearBookmark:"清除書籤資料",bookmarkCleared:"已清除書籤傳入資料。",
 syncPending:" · 全曲 / 稱號資料是空的或抓不到",syncFail:"抓取失敗，請確認試算表連結、分享權限（知道連結的人可檢視），以及單頁版「資料」分頁或九個分頁的名稱與格式；按「資料來源」可以修改或清除設定。",
 unlocked:"已解禁",locked:"未解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
 gateDetail:"詳情 ›",gateCondTitle:"解禁條件（海外）",gateDiscover:"發現條件",gateUnlock:"解放條件",gateSongs:"對象曲",
@@ -531,7 +532,7 @@ errFetch:"抓不到這張表（或格式不對）。請確認：①分享權限�
 errSame:"這就是目前使用的表。",appliedOk:"已切換，正在顯示這張表的資料。",
 appliedPartial:"已切換，但有 {n} 個分頁／區段抓不到或格式不對；請檢查名稱與格式。",
 clearedOk:"已清除設定，回到空白範本。",formatTitle:"試算表格式（單頁版或九個分頁）",
-settingsFormat:"<ul class='format'><li>分享權限先開好：<b>知道連結的人可檢視</b>，網站才抓得到。</li><li><b>單頁版（書籤一包）</b>：在試算表建一個「資料」分頁，先清空舊內容，再把書籤複製的單包貼到 <b>A1</b>（[基本資料]／[BEST 30]／[NEW 20]／[全曲成績]／[LinkedGate]／[稱號] 區段）；分類／版本／等級／定數由網站目錄補齊。</li><li><b>兩種都有時以單頁版為準</b>；想改用分頁版，請清空「資料」分頁。</li><li><b>分頁版（九個分頁，名稱要一模一樣）</b>：<b>基本資料</b> A 欄標籤、B 欄值（玩家名／Lv／隊伍／Rating／稱號／OVER POWER／總遊玩／同步時間），下方再放 <b>BEST 30</b>、<b>NEW 20</b> 段落（A 曲名、B 分數）。</li><li><b>BASIC／ADVANCED／EXPERT／MASTER／ULTIMA</b>：曲名／分類／版本／等級／定數／分數／評級／FC／AJ／單曲Rating。</li><li><b>WORLD'S END</b>：曲名／分類／版本／星數／分數／評級／FC／AJ。</li><li><b>LinkedGate</b>：GATE／解禁曲／曲師／對應版本／解禁狀態／分數／評級／備註。</li><li><b>稱號</b>：稱號／稀有度／取得狀態。</li></ul>"},
+settingsFormat:"<ul class='format'><li><b>書籤一鍵傳入</b>：用書籤在 CHUNITHM NET 按傳送，資料會直接顯示並存在這個瀏覽器，不用試算表；之後改貼試算表或按重新同步，就會改走試算表。</li><li>分享權限先開好：<b>知道連結的人可檢視</b>，網站才抓得到。</li><li><b>單頁版（書籤一包）</b>：在試算表建一個「資料」分頁，先清空舊內容，再把書籤複製的單包貼到 <b>A1</b>（[基本資料]／[BEST 30]／[NEW 20]／[全曲成績]／[LinkedGate]／[稱號] 區段）；分類／版本／等級／定數由網站目錄補齊。</li><li><b>兩種都有時以單頁版為準</b>；想改用分頁版，請清空「資料」分頁。</li><li><b>分頁版（九個分頁，名稱要一模一樣）</b>：<b>基本資料</b> A 欄標籤、B 欄值（玩家名／Lv／隊伍／Rating／稱號／OVER POWER／總遊玩／同步時間），下方再放 <b>BEST 30</b>、<b>NEW 20</b> 段落（A 曲名、B 分數）。</li><li><b>BASIC／ADVANCED／EXPERT／MASTER／ULTIMA</b>：曲名／分類／版本／等級／定數／分數／評級／FC／AJ／單曲Rating。</li><li><b>WORLD'S END</b>：曲名／分類／版本／星數／分數／評級／FC／AJ。</li><li><b>LinkedGate</b>：GATE／解禁曲／曲師／對應版本／解禁狀態／分數／評級／備註。</li><li><b>稱號</b>：稱號／稀有度／取得狀態。</li></ul>"},
 en:{docTitle:"CHUNITHM Progress · Template",kicker:"CHUNITHM Mate · International",level:"Level",plays:"Play Count",charts:"Charts Played",
 navOverview:"Overview",navAll:"All Songs",navTitles:"Titles",diffProgress:"Difficulty Progress",diffProgressNote:"played / total charts",
 ratingHow:"How Rating Works",
@@ -548,7 +549,7 @@ all:"All",allRarity:"All rarities",allStatus:"All statuses",gateNote:"Linked VER
 gateExplain:"Each GATE corresponds to a past version. Meet the official requirements to open the GATE, then clear its song with Link GAUGE remaining to unlock it. Tap a row for unlock conditions and per-difficulty details.",
 foot:"This is the template version: use Data Source above to paste your own Google Sheets link (single-page / nine-tab formats in the settings) and the site shows your data. The sheet ID is remembered only in this browser, and data is fetched directly from Google. Chart constants follow CRITLOG International, as NET does not show constants. Jackets are matched against the ChuniMaru international library (1,604 songs); unmatched songs use a color block with the title's first character.",
 team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
-syncLoading:"Syncing… fetching your spreadsheet",syncOk:"Synced with your spreadsheet · fetched {time} · data synced {date}",syncNoSource:"No spreadsheet set yet; use Data Source to paste your link",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",syncPartialSingle:"Partial sync: {n} section(s) missing from the single-page pack; missing data may be stale · fetched {time}",fmtSingle:"single-page",fmtTabs:"nine-tab",
+syncLoading:"Syncing… fetching your spreadsheet",syncOk:"Synced with your spreadsheet · fetched {time} · data synced {date}",syncNoSource:"No spreadsheet set yet; use Data Source to paste your link",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",syncPartialSingle:"Partial sync: {n} section(s) missing from the single-page pack; missing data may be stale · fetched {time}",fmtSingle:"single-page",fmtTabs:"nine-tab",syncBookmark:"Sent from bookmarklet (single-page) · {time}",syncBookmarkPartial:" · {n} section(s) missing",syncBookmarkWaiting:"Waiting for bookmarklet data…",sourceBookmark:"Current: bookmarklet data",clearBookmark:"Clear bookmarklet data",bookmarkCleared:"Bookmarklet data cleared.",
 syncPending:" · All-song / title data is empty or unreachable",syncFail:"Fetch failed. Check the sheet link, sharing (anyone with the link can view), and the single-page 資料 tab or the nine tab names/format; use Data Source to change or clear the setting.",
 unlocked:"Unlocked",locked:"Locked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
 gateDetail:"Details ›",gateCondTitle:"Unlock conditions (international)",gateDiscover:"Discovery",gateUnlock:"Unlock requirement",gateSongs:"Target songs",
@@ -573,7 +574,7 @@ errFetch:"Could not fetch this sheet (or the format is wrong). Check: 1) sharing
 errSame:"This is already the current sheet.",appliedOk:"Switched; now showing this sheet's data.",
 appliedPartial:"Switched, but {n} tab(s)/section(s) could not be fetched or have the wrong format; check names and format.",
 clearedOk:"Setting cleared; back to the blank template.",formatTitle:"Spreadsheet format (single-page or nine tabs)",
-settingsFormat:"<ul class='format'><li>Share it first: <b>anyone with the link can view</b>, or the site cannot fetch it.</li><li><b>Single-page (bookmarklet pack)</b>: create a 資料 tab in your spreadsheet, clear its old contents first, then paste the pack copied by the bookmarklet into <b>A1</b> ([基本資料] / [BEST 30] / [NEW 20] / [全曲成績] / [LinkedGate] / [稱號] sections); category / version / level / constant are filled in from the site catalog.</li><li><b>If both formats exist, the single-page version wins</b>; to use the nine-tab version instead, clear the 資料 tab.</li><li><b>Nine-tab version (tab names must match exactly)</b>: <b>基本資料</b> labels in column A, values in B （玩家名 / Lv / 隊伍 / Rating / 稱號 / OVER POWER / 總遊玩 / 同步時間）, then <b>BEST 30</b> and <b>NEW 20</b> sections (A = title, B = score).</li><li><b>BASIC / ADVANCED / EXPERT / MASTER / ULTIMA</b>: 曲名 / 分類 / 版本 / 等級 / 定數 / 分數 / 評級 / FC / AJ / 單曲Rating.</li><li><b>WORLD'S END</b>: 曲名 / 分類 / 版本 / 星數 / 分數 / 評級 / FC / AJ.</li><li><b>LinkedGate</b>: GATE / 解禁曲 / 曲師 / 對應版本 / 解禁狀態 / 分數 / 評級 / 備註.</li><li><b>稱號</b>: 稱號 / 稀有度 / 取得狀態.</li></ul>"}
+settingsFormat:"<ul class='format'><li><b>Bookmarklet one-click send</b>: send from CHUNITHM NET with the bookmarklet and your data shows here directly, stored in this browser, no spreadsheet needed; pasting a spreadsheet or pressing Resync switches back to the spreadsheet.</li><li>Share it first: <b>anyone with the link can view</b>, or the site cannot fetch it.</li><li><b>Single-page (bookmarklet pack)</b>: create a 資料 tab in your spreadsheet, clear its old contents first, then paste the pack copied by the bookmarklet into <b>A1</b> ([基本資料] / [BEST 30] / [NEW 20] / [全曲成績] / [LinkedGate] / [稱號] sections); category / version / level / constant are filled in from the site catalog.</li><li><b>If both formats exist, the single-page version wins</b>; to use the nine-tab version instead, clear the 資料 tab.</li><li><b>Nine-tab version (tab names must match exactly)</b>: <b>基本資料</b> labels in column A, values in B （玩家名 / Lv / 隊伍 / Rating / 稱號 / OVER POWER / 總遊玩 / 同步時間）, then <b>BEST 30</b> and <b>NEW 20</b> sections (A = title, B = score).</li><li><b>BASIC / ADVANCED / EXPERT / MASTER / ULTIMA</b>: 曲名 / 分類 / 版本 / 等級 / 定數 / 分數 / 評級 / FC / AJ / 單曲Rating.</li><li><b>WORLD'S END</b>: 曲名 / 分類 / 版本 / 星數 / 分數 / 評級 / FC / AJ.</li><li><b>LinkedGate</b>: GATE / 解禁曲 / 曲師 / 對應版本 / 解禁狀態 / 分數 / 評級 / 備註.</li><li><b>稱號</b>: 稱號 / 稀有度 / 取得狀態.</li></ul>"}
 };
 function t(key,vars){
   var str=(I18N[LANG]&&I18N[LANG][key])||I18N.zh[key]||key;
@@ -602,9 +603,18 @@ function updateSync(){
   var line=$("syncLine"),b=state.basic,btn=$("resyncBtn");
   btn.disabled=state.syncState==="loading"||!SHEET_ID;
   btn.textContent=state.syncState==="loading"?t("resyncing"):t("resync");
-  var tag=$("sourceTag"); if(tag)tag.textContent=SHEET_ID?t("sourceCustom"):t("sourceNone");
-  var cur=$("settingsCurrent"); if(cur)cur.textContent=SHEET_ID?t("sourceCustom"):t("sourceNone");
-  if(state.syncState==="ok"){
+  var tag=$("sourceTag"); if(tag)tag.textContent=state.sourceKind==="bookmark"?t("sourceBookmark"):(SHEET_ID?t("sourceCustom"):t("sourceNone"));
+  var cur=$("settingsCurrent"); if(cur)cur.textContent=state.sourceKind==="bookmark"?t("sourceBookmark"):(SHEET_ID?t("sourceCustom"):t("sourceNone"));
+  var bc=$("bookmarkClear"); if(bc)bc.hidden=state.sourceKind!=="bookmark";
+  if(state.syncState==="bookmark"){
+    line.className="sync-line ok";
+    $("syncText").textContent=t("syncBookmark",{time:state.bookmarkAt||state.syncedAt||"—"})+
+      (state.failedCount?t("syncBookmarkPartial",{n:state.failedCount}):"")+
+      (b.lastPlay?t("syncLastPlay",{date:b.lastPlay}):"");
+  }else if(state.syncState==="bookmark-waiting"){
+    line.className="sync-line loading";
+    $("syncText").textContent=t("syncBookmarkWaiting");
+  }else if(state.syncState==="ok"){
     line.className="sync-line ok";
     $("syncText").textContent=t("syncOk",{time:state.syncedAt||"—",date:b.syncDate||"—"})+
       (state.format?" · "+t(state.format==="single"?"fmtSingle":"fmtTabs"):"")+
@@ -614,6 +624,9 @@ function updateSync(){
     line.className="sync-line warn";
     $("syncText").textContent=t(state.format==="single"?"syncPartialSingle":"syncPartial",{n:state.failedCount,time:state.syncedAt||"—"})+
       (state.format?" · "+t(state.format==="single"?"fmtSingle":"fmtTabs"):"");
+  }else if(state.syncState==="stale"&&state.sourceKind==="bookmark"){
+    line.className="sync-line warn";
+    $("syncText").textContent=t("syncBookmark",{time:state.bookmarkAt||state.syncedAt||"—"});
   }else if(state.syncState==="stale"){
     line.className="sync-line warn";
     $("syncText").textContent=t("syncFailKeep",{time:state.syncedAt||"—",date:b.syncDate||"—"})+
@@ -1740,23 +1753,153 @@ $("sheetApply").onclick=function(){
     }else{
       SHEET_ID=prev;
       state.failedCount=0;
-      state.syncState=state.live?"ok":(prev?"warn":"nosource");
+      state.syncState=state.sourceKind==="bookmark"?"bookmark":(state.live?"ok":(prev?"warn":"nosource"));
       settingsMsg(t("errFetch"),"m-err");
       renderBasic();updateSync();
     }
-  });
+  },true);
 };
 $("sheetClear").onclick=function(){
   SHEET_ID="";
   try{localStorage.removeItem("chunithm-template-sheet-id");}catch(e){}
+  clearBookmarkCache();
   state.basic=EMPTY_BASIC;state.songs=[];state.titles=[];state.gates=[];
-  state.live=false;state.liveSourceId="";state.failedCount=0;state.syncState="nosource";state.format="";
+  state.live=false;state.liveSourceId="";state.failedCount=0;state.syncState="nosource";state.format="";state.sourceKind="";state.bookmarkAt="";
   $("sheetInput").value="";
   renderAllPages();updateSync();
   settingsMsg(t("clearedOk"),"m-ok");
 };
 
+
+/* GSB-BEGIN 書籤一鍵傳數據接收端（公開範本版限定）。
+   協定：書籤開 #gsb-transfer，網站 post gsb-ready，書籤回 gsb-data（單包 TSV），
+   網站套用後 post gsb-ack。只接受 CHUNITHM NET 來源，不上傳任何伺服器；
+   資料只存這個瀏覽器的 localStorage，優先於試算表顯示，
+   使用者改貼試算表／手動重新同步成功後清除書籤快取改走試算表。 */
+var GSB_ORIGIN="https://chunithm-net-eng.com";
+var GSB_CACHE_KEY="chunithm-template-bookmark-v1";
+var GSB_TRANSFER=typeof location!=="undefined"&&String(location.hash||"").indexOf("gsb-transfer")>=0;
+function parseTsvRows(tsv){
+  return String(tsv==null?"":tsv).replace(/^\uFEFF/,"")
+    .split(/\r\n|\n|\r/)
+    .map(function(line){return line.split("\t");});
+}
+function gsbValidate(ev){
+  if(!ev||ev.origin!==GSB_ORIGIN)return{action:"ignore"};
+  var d=ev.data;
+  if(!d||typeof d!=="object"||d.type!=="gsb-data"||d.game!=="chunithm")return{action:"ignore"};
+  if(d.version!==1)return{action:"error",error:"unsupported version"};
+  if(d.format!=="single")return{action:"error",error:"unsupported format"};
+  if(typeof d.tsv!=="string"||!d.tsv.trim())return{action:"error",error:"empty tsv"};
+  return{action:"accept",data:d};
+}
+function gsbFormatTime(iso){
+  var d=iso?new Date(iso):new Date();
+  if(isNaN(d.getTime()))d=new Date();
+  function pad(n){return("0"+n).slice(-2);}
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function clearBookmarkCache(){
+  try{localStorage.removeItem(GSB_CACHE_KEY);}catch(e){}
+}
+/* LinkedGate 待確認不覆蓋既有人工值（已解禁／未解禁） */
+function mergeGateOverrides(gates,priorGates,overrides){
+  var prior={};
+  (priorGates||[]).forEach(function(g){if(g&&g.gate)prior[String(g.gate).toUpperCase()]=g.status;});
+  var out={};
+  (gates||[]).forEach(function(g){
+    var key=String(g.gate||"").toUpperCase();
+    if(g.status==="待確認"){
+      var keep=(overrides&&overrides[key])||prior[key];
+      if(keep==="已解禁"||keep==="未解禁"){g.status=keep;out[key]=keep;}
+    }
+  });
+  return out;
+}
+function applyBookmarkPack(single,sentAt,overrides){
+  if(!single||!single.basic||!(single.basic.rating||single.basic.player))
+    throw new Error("invalid single pack");
+  var gateOverrides=mergeGateOverrides(single.gates,state.gates,overrides);
+  state.basic=single.basic;state.songs=single.songs;state.gates=single.gates;state.titles=single.titles;
+  state.live=true;state.liveSourceId="bookmark";state.format="single";state.sourceKind="bookmark";
+  state.bookmarkAt=gsbFormatTime(sentAt);
+  state.syncedAt=state.bookmarkAt.slice(-5);
+  state.failedCount=single.missing||0;
+  state.syncState="bookmark";
+  renderAllPages();updateSync();
+  return gateOverrides;
+}
+function saveBookmarkCache(tsv,sentAt,gateOverrides){
+  try{
+    localStorage.setItem(GSB_CACHE_KEY,JSON.stringify({
+      tsv:tsv,sentAt:sentAt||"",receivedAt:new Date().toISOString(),
+      gateOverrides:gateOverrides||{}
+    }));
+  }catch(e){}
+}
+function loadBookmarkCache(){
+  var raw=null;
+  try{raw=localStorage.getItem(GSB_CACHE_KEY);}catch(e){}
+  if(!raw)return false;
+  try{
+    var cache=JSON.parse(raw);
+    if(!cache||typeof cache.tsv!=="string"||!cache.tsv.trim())throw new Error("bad cache");
+    var single=parseSinglePack(parseTsvRows(cache.tsv));
+    applyBookmarkPack(single,cache.sentAt||cache.receivedAt,cache.gateOverrides);
+    return true;
+  }catch(e){
+    clearBookmarkCache();
+    state.basic=EMPTY_BASIC;state.songs=[];state.titles=[];state.gates=[];
+    state.live=false;state.liveSourceId="";state.format="";state.sourceKind="";state.bookmarkAt="";
+    state.failedCount=0;state.syncState="nosource";
+    return false;
+  }
+}
+function clearBookmarkData(){
+  clearBookmarkCache();
+  if(state.sourceKind!=="bookmark"){updateSync();return;}
+  state.basic=EMPTY_BASIC;state.songs=[];state.titles=[];state.gates=[];
+  state.live=false;state.liveSourceId="";state.failedCount=0;state.format="";
+  state.sourceKind="";state.bookmarkAt="";
+  if(SHEET_ID){state.syncState="loading";renderAllPages();updateSync();syncScores();}
+  else{state.syncState="nosource";renderAllPages();updateSync();}
+  settingsMsg(t("bookmarkCleared"),"m-ok");
+}
+function gsbAck(ev,ok,error){
+  var target=(ev&&ev.source)||(typeof window!=="undefined"?window.opener:null);
+  if(!target||!target.postMessage)return;
+  var msg={type:"gsb-ack",game:"chunithm",ok:!!ok};
+  if(!ok)msg.error=String(error||"parse failed");
+  target.postMessage(msg,GSB_ORIGIN);
+}
+function handleBookmarkMessage(ev){
+  if(!GSB_TRANSFER)return;
+  var v=gsbValidate(ev);
+  if(v.action==="ignore")return;
+  if(v.action==="error"){gsbAck(ev,false,v.error);return;}
+  try{
+    var single=parseSinglePack(parseTsvRows(v.data.tsv));
+    var gateOverrides=applyBookmarkPack(single,v.data.sentAt,null);
+    saveBookmarkCache(v.data.tsv,v.data.sentAt,gateOverrides);
+    closeSettings();
+    gsbAck(ev,true);
+  }catch(e){
+    gsbAck(ev,false,e&&e.message?e.message:e);
+  }
+}
+function initBookmarkTransfer(){
+  if(typeof window!=="undefined"&&window.addEventListener)
+    window.addEventListener("message",handleBookmarkMessage);
+  var bc=$("bookmarkClear");if(bc)bc.onclick=clearBookmarkData;
+  var bcs=$("bookmarkClearSettings");if(bcs)bcs.onclick=clearBookmarkData;
+  if(GSB_TRANSFER&&typeof window!=="undefined"&&window.opener&&window.opener.postMessage){
+    window.opener.postMessage({type:"gsb-ready",game:"chunithm",version:1},GSB_ORIGIN);
+  }
+}
+/* GSB-END */
+
 /* ---------- load ---------- */
+var bookmarkLoaded=loadBookmarkCache();
 applyStaticLang();
 fillSelect("tRarity",[],"allRarity");fillSelect("tStatus",[],"allStatus");
 renderBasic();renderGates();buildChips();renderAll();renderTitles();calc();updateSync();
@@ -1769,16 +1912,20 @@ $("langToggle").onclick=function(){
   if(openGateIndex>=0)openGateDetail(openGateIndex);
 };
 var syncing=false;
-function syncScores(done){
+function syncScores(done,clearBookmarkOnSuccess){
   if(syncing){if(done)done(false,9);return;}
-  if(!SHEET_ID){state.syncState="nosource";updateSync();if(done)done(false,9);return;}
+  if(!SHEET_ID){state.syncState=state.sourceKind==="bookmark"?"bookmark":"nosource";updateSync();if(done)done(false,9);return;}
+  var finish=function(ok,failed){
+    if(ok&&clearBookmarkOnSuccess)clearBookmarkCache();
+    if(done)done(ok,failed);
+  };
   syncing=true;
   var sourceId=SHEET_ID;
   state.syncState="loading";updateSync();
   /* 雙輸入自動偵測：「資料」分頁有有效區段標記優先單頁版，否則分頁版 */
   fetchSinglePack().then(function(single){
-    if(single){applySinglePack(single,sourceId,done);return;}
-    syncTabs(done,sourceId);
+    if(single){applySinglePack(single,sourceId,finish);return;}
+    syncTabs(finish,sourceId);
   });
 }
 function applySinglePack(single,sourceId,done){
@@ -1787,7 +1934,7 @@ function applySinglePack(single,sourceId,done){
   var sourceChanged=state.liveSourceId!==sourceId;
   if(ok){
     state.basic=basic;state.songs=single.songs;state.gates=single.gates;state.titles=single.titles;
-    state.live=true;state.liveSourceId=sourceId;state.format="single";
+    state.live=true;state.liveSourceId=sourceId;state.format="single";state.sourceKind="sheet";state.bookmarkAt="";
     var now=new Date();
     state.syncedAt=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
   }
@@ -1818,7 +1965,7 @@ function syncTabs(done,sourceId){
       if(!failed||!state.live||sourceChanged){
         state.songs=songs;state.gates=gates||[];state.titles=titles;
       }
-      state.live=true;state.liveSourceId=sourceId;state.format="tabs";
+      state.live=true;state.liveSourceId=sourceId;state.format="tabs";state.sourceKind="sheet";state.bookmarkAt="";
       var now=new Date();
       state.syncedAt=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
       if(state.songs.length){
@@ -1840,8 +1987,12 @@ function syncTabs(done,sourceId){
     if(done)done(ok,failed);
   });
 }
-$("resyncBtn").onclick=function(){syncScores();};
-if(SHEET_ID)syncScores();else{state.syncState="nosource";updateSync();openSettings();}
+$("resyncBtn").onclick=function(){syncScores(null,true);};
+if(bookmarkLoaded){updateSync();}
+else if(SHEET_ID)syncScores();
+else if(GSB_TRANSFER){state.syncState="bookmark-waiting";updateSync();}
+else{state.syncState="nosource";updateSync();openSettings();}
+initBookmarkTransfer();
 </script>
 </body>
 </html>
