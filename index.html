@@ -501,7 +501,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-4</div>
+<div class="ver">小工具版 v2026.12.27-5</div>
 
 <script>
 "use strict";
@@ -1227,7 +1227,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-4",
+    version:version||"小工具版 v2026.12.27-5",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1276,8 +1276,7 @@ function renderRatingVerify(b){
   var official=check.official.toFixed(2),computed=check.computed.toFixed(2);
   el.hidden=false;
   if(check.status==="match"){
-    el.className="rating-verify ok";
-    el.textContent=t("ratingVerifyOk",{official:official,computed:computed});
+    el.hidden=true;el.textContent="";
   }else if(check.status==="mismatch"){
     el.className="rating-verify mismatch";
     el.textContent=t("ratingVerifyMismatch",{official:official,computed:computed,
