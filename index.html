@@ -46,6 +46,7 @@ button{min-height:38px;cursor:pointer}
 .sync-line .sync-msg{display:inline-flex;align-items:center;min-width:0}
 .resync-btn{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:rgba(10,14,24,.85);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;font-size:13px;min-height:32px}
 .resync-btn:hover:not(:disabled){border-color:var(--yellow);color:var(--yellow)}
+.paste-btn{min-height:40px;padding:8px 18px;cursor:pointer;font:inherit}
 .resync-btn:disabled{opacity:.55;cursor:wait}
 .sync-line.loading .dot{background:var(--cyan);animation:syncPulse 1s ease-in-out infinite}
 @keyframes syncPulse{50%{opacity:.25}}
@@ -307,6 +308,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
 .modal .m-foot{color:var(--dim);font-size:13px;line-height:1.7;margin-top:18px}
 .modal input[type="text"],.modal textarea{width:100%;background:#0a0e18;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px;color:var(--ink);font:inherit}
 .modal textarea{min-height:84px;resize:vertical}
+.modal textarea.paste-area{min-height:180px;font-size:13px;line-height:1.5;white-space:pre}
 .modal a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .modal a.btn.primary{color:#171200}
 .modal .report-field{font-weight:800;display:block;margin-top:14px}
@@ -342,7 +344,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
         <div class="stat"><div class="lab" data-i18n="charts">有成績譜面</div><div class="val" id="statCharts">—</div></div>
       </div>
     </div>
-    <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">尚未傳入資料</span></span><a class="resync-btn" id="bookmarkInstall" href="https://hot-ice-cream.github.io/GameSyncBookmarklet/" target="_blank" rel="noopener" data-i18n="bookmarkInstall">書籤安裝</a><button class="resync-btn" id="bookmarkClear" type="button" data-i18n="clearBookmark" hidden>清除書籤資料</button><span id="sourceTag"></span></div>
+    <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">尚未傳入資料</span></span><button class="resync-btn paste-btn" id="pasteImportBtn" type="button" data-i18n="pasteImport">貼上匯入</button><a class="resync-btn" id="bookmarkInstall" href="https://hot-ice-cream.github.io/GameSyncBookmarklet/" target="_blank" rel="noopener" data-i18n="bookmarkInstall">書籤安裝</a><button class="resync-btn" id="bookmarkClear" type="button" data-i18n="clearBookmark" hidden>清除書籤資料</button><span id="sourceTag"></span></div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -482,7 +484,20 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-8</div>
+<div class="modal-overlay" id="pasteModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="m-head"><div><h3 id="pasteModalTitle" data-i18n="pasteTitle">貼上匯入</h3><div class="m-sub" data-i18n="pasteHint">把書籤複製的全部內容貼在下面，再按匯入。</div></div>
+    <button class="m-close" id="pasteModalClose" type="button" aria-label="關閉">✕</button></div>
+    <label class="report-field"><span data-i18n="pasteLabel">書籤複製的內容</span>
+      <textarea class="paste-area" id="pasteText" data-i18n-ph="pastePh" placeholder="在這裡長按貼上"></textarea></label>
+    <p class="m-err" id="pasteError" aria-live="polite" hidden></p>
+    <div class="m-actions">
+      <button class="btn primary" id="pasteDoBtn" type="button" data-i18n="pasteDo">匯入</button>
+      <button class="btn" id="pasteCancelBtn" type="button" data-i18n="pasteCancel">取消</button>
+    </div>
+  </div>
+</div>
+<div class="ver">小工具版 v2026.12.27-9</div>
 
 <script>
 "use strict";
@@ -496,7 +511,7 @@ var JACKETS=[["B.B.K.K.B.K.K.","d739ba44da6798a0"],["Reach For The Stars","90589
 /* 小工具版空資料（尚未書籤傳入時顯示） */
 var EMPTY_BASIC={syncDate:"",lastPlay:"",player:"",lv:"",team:"",rating:"",ratingOfficial:"",bestTitle:"",
   op:"",playCount:"",diffStats:[],totalStat:"",best:[],new20:[]};
-var state = { basic:EMPTY_BASIC, songs:[], titles:[], gates:[], live:false, liveSourceId:"", syncState:"nosource", syncedAt:"", failedCount:0, format:"", sourceKind:"", bookmarkAt:"" };
+var state = { basic:EMPTY_BASIC, songs:[], titles:[], gates:[], live:false, liveSourceId:"", syncState:"nosource", syncedAt:"", failedCount:0, format:"", sourceKind:"", bookmarkAt:"", importKind:"" };
 /* ---------- i18n（中文為主，右上角切換，localStorage 記住） ---------- */
 var LANG="zh";
 try{var savedLang=localStorage.getItem("chunithm-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
@@ -531,7 +546,7 @@ all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",gateNote:"Link
 gateExplain:"每個 GATE 對應一個舊版本，達成官方條件開啟 GATE 後，挑戰課題曲並在 Link GAUGE 剩餘下通關即可解禁。點任一條可以看解禁條件與各難度詳情。",
 foot:"這是公開小工具：到<a href='https://hot-ice-cream.github.io/GameSyncBookmarklet/' target='_blank' rel='noopener'>書籤安裝頁</a>裝好書籤，在 CHUNITHM NET 按「傳到網站看」，資料就會直接顯示在這裡，並存在這個瀏覽器，下次開啟還在。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。",
 team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
-syncLastPlay:" · 最後遊玩 {date}",syncBookmark:"書籤傳入（單頁版）· {time}",syncBookmarkPartial:" · 有 {n} 個區段缺失",syncBookmarkWaiting:"等待書籤傳入資料…",syncNoBookmark:"尚未傳入資料，用書籤從 CHUNITHM NET 傳送",bookmarkInstall:"書籤安裝",noPlayer:"尚未傳入資料",noPlayerSub:"用書籤從 CHUNITHM NET 傳入你的資料",sourceBookmark:"目前：書籤傳入資料",clearBookmark:"清除書籤資料",bookmarkCleared:"已清除書籤傳入資料。",
+syncLastPlay:" · 最後遊玩 {date}",syncBookmark:"書籤傳入（單頁版）· {time}",syncPaste:"貼上匯入 · {time}",pasteImport:"貼上匯入",sourcePaste:"目前：貼上匯入資料",pasteTitle:"貼上匯入",pasteHint:"把書籤複製的全部內容貼在下面，再按匯入。",pasteLabel:"書籤複製的內容",pastePh:"在這裡長按貼上",pasteDo:"匯入",pasteCancel:"取消",pasteError:"內容不對：找不到單包區段標記（[基本資料] 或 [全曲成績]），現有資料沒有被覆蓋。請確認複製的是書籤的全部內容。",syncBookmarkPartial:" · 有 {n} 個區段缺失",syncBookmarkWaiting:"等待書籤傳入資料…",syncNoBookmark:"尚未傳入資料，用書籤從 CHUNITHM NET 傳送",bookmarkInstall:"書籤安裝",noPlayer:"尚未傳入資料",noPlayerSub:"用書籤從 CHUNITHM NET 傳入，或複製後按「貼上匯入」",sourceBookmark:"目前：書籤傳入資料",clearBookmark:"清除書籤資料",bookmarkCleared:"已清除書籤傳入資料。",
 
 unlocked:"已解禁",locked:"未解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
 gateDetail:"詳情 ›",gateCondTitle:"解禁條件（海外）",gateDiscover:"發現條件",gateUnlock:"解放條件",gateSongs:"對象曲",
@@ -587,7 +602,7 @@ all:"All",allRarity:"All rarities",allStatus:"All statuses",gateNote:"Linked VER
 gateExplain:"Each GATE corresponds to a past version. Meet the official requirements to open the GATE, then clear its song with Link GAUGE remaining to unlock it. Tap a row for unlock conditions and per-difficulty details.",
 foot:"This is the public tool: install the bookmarklet from the <a href='https://hot-ice-cream.github.io/GameSyncBookmarklet/' target='_blank' rel='noopener'>bookmarklet page</a>, then send from CHUNITHM NET and your data shows here directly, stored in this browser for next time. Chart constants follow CRITLOG International, as NET does not show constants. Jackets are matched against the ChuniMaru international library (1,604 songs); unmatched songs use a color block with the title's first character.",
 team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
-syncLastPlay:" · Last played {date}",syncBookmark:"Sent from bookmarklet (single-page) · {time}",syncBookmarkPartial:" · {n} section(s) missing",syncBookmarkWaiting:"Waiting for bookmarklet data…",syncNoBookmark:"No data sent yet; send it with the bookmarklet from CHUNITHM NET",bookmarkInstall:"Bookmarklet",noPlayer:"No data sent yet",noPlayerSub:"Send your data with the bookmarklet from CHUNITHM NET",sourceBookmark:"Current: bookmarklet data",clearBookmark:"Clear bookmarklet data",bookmarkCleared:"Bookmarklet data cleared.",
+syncLastPlay:" · Last played {date}",syncBookmark:"Sent from bookmarklet (single-page) · {time}",syncPaste:"Pasted import · {time}",pasteImport:"Paste import",sourcePaste:"Current: pasted data",pasteTitle:"Paste import",pasteHint:"Paste everything the bookmarklet copied below, then tap Import.",pasteLabel:"Copied bookmarklet data",pastePh:"Long-press here to paste",pasteDo:"Import",pasteCancel:"Cancel",pasteError:"That does not look right: no single-pack section marker ([基本資料] or [全曲成績]) found, and your current data was not overwritten. Make sure you copied everything from the bookmarklet.",syncBookmarkPartial:" · {n} section(s) missing",syncBookmarkWaiting:"Waiting for bookmarklet data…",syncNoBookmark:"No data sent yet; send it with the bookmarklet from CHUNITHM NET",bookmarkInstall:"Bookmarklet",noPlayer:"No data sent yet",noPlayerSub:"Send your data with the bookmarklet from CHUNITHM NET, or copy it and tap Paste import",sourceBookmark:"Current: bookmarklet data",clearBookmark:"Clear bookmarklet data",bookmarkCleared:"Bookmarklet data cleared.",
 
 unlocked:"Unlocked",locked:"Locked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
 gateDetail:"Details ›",gateCondTitle:"Unlock conditions (international)",gateDiscover:"Discovery",gateUnlock:"Unlock requirement",gateSongs:"Target songs",
@@ -639,11 +654,11 @@ function applyStaticLang(){
 }
 function updateSync(){
   var line=$("syncLine"),b=state.basic;
-  var tag=$("sourceTag"); if(tag)tag.textContent=state.sourceKind==="bookmark"?t("sourceBookmark"):t("sourceNone");
+  var tag=$("sourceTag"); if(tag)tag.textContent=state.sourceKind==="bookmark"?t(state.importKind==="paste"?"sourcePaste":"sourceBookmark"):t("sourceNone");
   var bc=$("bookmarkClear"); if(bc)bc.hidden=state.sourceKind!=="bookmark";
   if(state.syncState==="bookmark"){
     line.className="sync-line ok";
-    $("syncText").textContent=t("syncBookmark",{time:state.bookmarkAt||state.syncedAt||"—"})+
+    $("syncText").textContent=t(state.importKind==="paste"?"syncPaste":"syncBookmark",{time:state.bookmarkAt||state.syncedAt||"—"})+
       (state.failedCount?t("syncBookmarkPartial",{n:state.failedCount}):"")+
       (b.lastPlay?t("syncLastPlay",{date:b.lastPlay}):"");
   }else if(state.syncState==="bookmark-waiting"){
@@ -958,7 +973,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-8",
+    version:version||"小工具版 v2026.12.27-9",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1697,12 +1712,12 @@ function mergeGateOverrides(gates,priorGates,overrides){
   });
   return out;
 }
-function applyBookmarkPack(single,sentAt,overrides){
+function applyBookmarkPack(single,sentAt,overrides,kind){
   if(!single||!single.basic||!(single.basic.rating||single.basic.player))
     throw new Error("invalid single pack");
   var gateOverrides=mergeGateOverrides(single.gates,state.gates,overrides);
   state.basic=single.basic;state.songs=single.songs;state.gates=single.gates;state.titles=single.titles;
-  state.live=true;state.liveSourceId="bookmark";state.format="single";state.sourceKind="bookmark";
+  state.live=true;state.liveSourceId="bookmark";state.format="single";state.sourceKind="bookmark";state.importKind=kind==="paste"?"paste":"bookmark";
   state.bookmarkAt=gsbFormatTime(sentAt);
   state.syncedAt=state.bookmarkAt.slice(-5);
   state.failedCount=single.missing||0;
@@ -1710,11 +1725,11 @@ function applyBookmarkPack(single,sentAt,overrides){
   renderAllPages();updateSync();
   return gateOverrides;
 }
-function saveBookmarkCache(tsv,sentAt,gateOverrides){
+function saveBookmarkCache(tsv,sentAt,gateOverrides,kind){
   try{
     localStorage.setItem(GSB_CACHE_KEY,JSON.stringify({
       tsv:tsv,sentAt:sentAt||"",receivedAt:new Date().toISOString(),
-      gateOverrides:gateOverrides||{}
+      gateOverrides:gateOverrides||{},source:kind==="paste"?"paste":"bookmark"
     }));
   }catch(e){}
 }
@@ -1726,12 +1741,12 @@ function loadBookmarkCache(){
     var cache=JSON.parse(raw);
     if(!cache||typeof cache.tsv!=="string"||!cache.tsv.trim())throw new Error("bad cache");
     var single=parseSinglePack(parseTsvRows(cache.tsv));
-    applyBookmarkPack(single,cache.sentAt||cache.receivedAt,cache.gateOverrides);
+    applyBookmarkPack(single,cache.sentAt||cache.receivedAt,cache.gateOverrides,cache.source);
     return true;
   }catch(e){
     clearBookmarkCache();
     state.basic=EMPTY_BASIC;state.songs=[];state.titles=[];state.gates=[];
-    state.live=false;state.liveSourceId="";state.format="";state.sourceKind="";state.bookmarkAt="";
+    state.live=false;state.liveSourceId="";state.format="";state.sourceKind="";state.bookmarkAt="";state.importKind="";
     state.failedCount=0;state.syncState="nosource";
     return false;
   }
@@ -1741,7 +1756,7 @@ function clearBookmarkData(){
   if(state.sourceKind!=="bookmark"){updateSync();return;}
   state.basic=EMPTY_BASIC;state.songs=[];state.titles=[];state.gates=[];
   state.live=false;state.liveSourceId="";state.failedCount=0;state.format="";
-  state.sourceKind="";state.bookmarkAt="";
+  state.sourceKind="";state.bookmarkAt="";state.importKind="";
   state.syncState=GSB_TRANSFER?"bookmark-waiting":"nosource";
   renderAllPages();updateSync();
 }
@@ -1774,6 +1789,65 @@ function initBookmarkTransfer(){
     window.opener.postMessage({type:"gsb-ready",game:"chunithm",version:1},GSB_ORIGIN);
   }
 }
+/* 貼上匯入（手機書籤無法 postMessage 時：書籤複製全部，來這裡貼上） */
+function hasSinglePackMarker(text){
+  return /(^|\n)\s*\[(基本資料|全曲成績)\]\s*(\t|\r|\n|$)/.test(String(text==null?"":text));
+}
+function importPackText(text,kind){
+  if(!hasSinglePackMarker(text))return false;
+  var single=parseSinglePack(parseTsvRows(text));
+  if(!single||!single.basic||!(single.basic.rating||single.basic.player))return false;
+  var sentAt=new Date().toISOString();
+  var gateOverrides=applyBookmarkPack(single,sentAt,null,kind||"paste");
+  saveBookmarkCache(String(text),sentAt,gateOverrides,kind||"paste");
+  return true;
+}
+function openPasteModal(prefill){
+  var m=$("pasteModal");if(!m)return;
+  var ta=$("pasteText"),err=$("pasteError");
+  if(ta&&typeof prefill==="string")ta.value=prefill;
+  if(err){err.hidden=true;err.textContent="";}
+  m.hidden=false;
+  if(ta&&ta.focus)ta.focus();
+}
+function closePasteModal(){var m=$("pasteModal");if(m)m.hidden=true;}
+function showPasteError(){
+  var err=$("pasteError");
+  if(err){err.textContent=t("pasteError");err.hidden=false;}
+}
+function doManualPasteImport(){
+  var ta=$("pasteText");
+  var text=ta?ta.value:"";
+  try{
+    if(importPackText(text,"paste")){closePasteModal();return;}
+  }catch(e){}
+  showPasteError();
+}
+function pasteImportFromClipboard(){
+  var clip=(typeof navigator!=="undefined")?navigator.clipboard:null;
+  if(!clip||typeof clip.readText!=="function"){openPasteModal();return Promise.resolve(false);}
+  return clip.readText().then(function(text){
+    try{
+      if(importPackText(text,"paste"))return true;
+    }catch(e){}
+    openPasteModal(typeof text==="string"?text:"");
+    if(text&&String(text).trim())showPasteError();
+    return false;
+  },function(){
+    openPasteModal();
+    return false;
+  });
+}
+function initPasteImport(){
+  var btn=$("pasteImportBtn");if(btn)btn.onclick=function(){pasteImportFromClipboard();};
+  var doBtn=$("pasteDoBtn");if(doBtn)doBtn.onclick=doManualPasteImport;
+  var cancel=$("pasteCancelBtn");if(cancel)cancel.onclick=closePasteModal;
+  var close=$("pasteModalClose");if(close)close.onclick=closePasteModal;
+  var modal=$("pasteModal");
+  if(modal&&modal.addEventListener)modal.addEventListener("click",function(e){if(e.target===modal)closePasteModal();});
+  if(typeof document!=="undefined"&&document.addEventListener)
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal&&!modal.hidden)closePasteModal();});
+}
 /* GSB-END */
 
 /* ---------- load ---------- */
@@ -1792,7 +1866,7 @@ $("langToggle").onclick=function(){
 if(bookmarkLoaded){updateSync();}
 else if(GSB_TRANSFER){state.syncState="bookmark-waiting";updateSync();}
 else{state.syncState="nosource";updateSync();}
-initBookmarkTransfer();
+initBookmarkTransfer();initPasteImport();
 </script>
 </body>
 </html>
