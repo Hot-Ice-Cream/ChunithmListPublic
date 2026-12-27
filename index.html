@@ -285,7 +285,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 .gate.locked .gver{background:rgba(10,14,24,.55);border-color:#2c3650;color:#66738f}
 .gate.tbc .gver{border-style:dashed;border-color:#8a94ad;color:#c3cde2}
 .detail-hint{align-self:center;background:rgba(7,9,15,.88);border-color:#39435c;box-shadow:0 2px 12px rgba(0,0,0,.45)}
-@media(min-width:641px){.gate-bg img.ver-bg.ver-origin{transform:translateX(-120px) scale(2.65);transform-origin:61% 50%}}
+@media(min-width:641px){.gate-bg img.ver-bg.ver-origin{transform:translateX(-175px) scale(2.65);transform-origin:61% 50%}}
 @media(max-width:640px){.gate-bg img.ver-bg{width:96%;right:0;opacity:.42;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 10%,#000 26%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 10%,#000 26%,#000 86%,transparent 100%)}.gate-id{min-width:118px}.gate .gver{font-size:16px;padding:2px 11px 3px}}
 .modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
 .modal-overlay[hidden]{display:none}
@@ -500,7 +500,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-13</div>
+<div class="ver">小工具版 v2026.12.27-14</div>
 
 <script>
 "use strict";
@@ -979,7 +979,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-13",
+    version:version||"小工具版 v2026.12.27-14",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
