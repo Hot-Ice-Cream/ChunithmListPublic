@@ -497,7 +497,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-10</div>
+<div class="ver">小工具版 v2026.12.27-11</div>
 
 <script>
 "use strict";
@@ -976,7 +976,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-10",
+    version:version||"小工具版 v2026.12.27-11",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1763,6 +1763,41 @@ function clearBookmarkData(){
   state.syncState=GSB_TRANSFER?"bookmark-waiting":"nosource";
   renderAllPages();updateSync();
 }
+/* gsb-ready 重送：書籤以真連結 target=_blank 開本頁，opener 監聽可能還沒掛好，
+   第一則 ready 會漏掉。每 500ms 重送、總共最多 20 次（約 10 秒），
+   收到有效 gsb-data 或逾時就停。錯誤 format 只回 ack false、繼續重送等修正版；
+   錯誤 origin/type/game 忽略不回、也不停。 */
+var GSB_READY_INTERVAL_MS=500;
+var GSB_READY_MAX_SENDS=20;
+var gsbReadyTimer=null;
+var gsbReadySends=0;
+var gsbReadyDone=false;
+function stopGsbReadyRetry(){
+  gsbReadyDone=true;
+  if(gsbReadyTimer!==null){clearInterval(gsbReadyTimer);gsbReadyTimer=null;}
+}
+function sendGsbReady(){
+  if(gsbReadyDone)return false;
+  if(typeof window==="undefined"||!window.opener||!window.opener.postMessage){
+    stopGsbReadyRetry();return false;
+  }
+  try{
+    window.opener.postMessage({type:"gsb-ready",game:"chunithm",version:1},GSB_ORIGIN);
+  }catch(e){stopGsbReadyRetry();return false;}
+  gsbReadySends++;
+  if(gsbReadySends>=GSB_READY_MAX_SENDS)stopGsbReadyRetry();
+  return true;
+}
+function startGsbReadyRetry(){
+  if(!GSB_TRANSFER||gsbReadyDone||gsbReadyTimer!==null||gsbReadySends>0)return;
+  if(!sendGsbReady())return;
+  if(gsbReadyDone)return;
+  gsbReadyTimer=setInterval(function(){
+    if(!sendGsbReady()||gsbReadyDone){
+      if(gsbReadyTimer!==null){clearInterval(gsbReadyTimer);gsbReadyTimer=null;}
+    }
+  },GSB_READY_INTERVAL_MS);
+}
 function gsbAck(ev,ok,error){
   var target=(ev&&ev.source)||(typeof window!=="undefined"?window.opener:null);
   if(!target||!target.postMessage)return;
@@ -1775,6 +1810,7 @@ function handleBookmarkMessage(ev){
   var v=gsbValidate(ev);
   if(v.action==="ignore")return;
   if(v.action==="error"){gsbAck(ev,false,v.error);return;}
+  stopGsbReadyRetry();
   try{
     var single=parseSinglePack(parseTsvRows(v.data.tsv));
     var gateOverrides=applyBookmarkPack(single,v.data.sentAt,null);
@@ -1788,9 +1824,7 @@ function initBookmarkTransfer(){
   if(typeof window!=="undefined"&&window.addEventListener)
     window.addEventListener("message",handleBookmarkMessage);
   var bc=$("bookmarkClear");if(bc)bc.onclick=clearBookmarkData;
-  if(GSB_TRANSFER&&typeof window!=="undefined"&&window.opener&&window.opener.postMessage){
-    window.opener.postMessage({type:"gsb-ready",game:"chunithm",version:1},GSB_ORIGIN);
-  }
+  startGsbReadyRetry();
 }
 /* 網址帶資料（手機書籤同分頁跳轉）：#gsb-data=v1.<deflate-raw+base64url 單包 TSV>。
    讀完立刻清 hash，避免重新整理重讀或分享外洩；失敗不覆蓋現有資料，貼上匯入備援。 */
