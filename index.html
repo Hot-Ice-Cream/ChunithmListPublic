@@ -153,6 +153,8 @@ input[type="number"]{width:92px}
 .title-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .tcard{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 15px}
 .tcard .t{font-weight:700;overflow-wrap:anywhere}
+.tcard .d{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.55;overflow-wrap:anywhere}
+.tcard .tag.cat{color:var(--accent,#ffd84d);border-color:rgba(255,216,77,.45)}
 .tcard .m{font-size:12.5px;color:var(--muted);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
 .gate-grid{display:grid;gap:10px}
 .gate{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 18px;position:relative;overflow:hidden;min-height:138px;display:flex;align-items:center}
@@ -437,6 +439,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <h2><span data-i18n="titlesTitle">稱號查詢</span><span class="note" id="titleNote"></span></h2>
     <div class="filters">
       <div class="frow"><span class="flab" data-i18n="search">搜尋</span><input type="search" id="tSearch" placeholder="稱號關鍵字" data-i18n-ph="searchTitlePh">
+        <select id="tCategory" aria-label="分類" data-i18n-aria="category"><option value="">全部類別</option></select>
         <select id="tRarity" aria-label="稀有度" data-i18n-aria="rarity"><option value="">全部稀有度</option></select>
         <select id="tStatus" aria-label="取得狀態" data-i18n-aria="status"><option value="">全部狀態</option></select>
       </div>
@@ -497,7 +500,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.27-12</div>
+<div class="ver">小工具版 v2026.12.27-13</div>
 
 <script>
 "use strict";
@@ -542,7 +545,7 @@ allTitle:"全曲成績",allNote:"書籤傳入後顯示",search:"搜尋",searchSo
 sortScore:"分數高→低",sortRating:"單曲 Rating 高→低",sortConst:"定數高→低",sortTitle:"曲名",
 difficulty:"難度",category:"分類",rangeAny:"不限",rangeConstMinPh:"如 13.7",rangeConstMaxPh:"如 14.0",rangeLevelMin:"等級下限",rangeLevelMax:"等級上限",rangeConstMin:"定數下限",rangeConstMax:"定數上限",rangeModeTitle:"勾選後改用定數範圍篩選，例如 13.7～14.0",rangeLinkTitleLevel:"上限跟隨下限（只看下限等級）",rangeLinkTitleConst:"上限跟隨下限（只看下限定數）",rangeInvalidLevel:"等級請填 1～15、13+ 這種格式，無效的那邊先不篩選。",rangeInvalidConst:"定數請填 13.7、14.0 這種小數，無效的那邊先不篩選。",rangeReversedLevel:"等級下限比上限高，調整一下才有結果喔。",rangeReversedConst:"定數下限比上限高，調整一下才有結果喔。",clearFilters:"清除篩選",
 titlesTitle:"稱號查詢",searchTitlePh:"稱號關鍵字",rarity:"稀有度",status:"取得狀態",
-all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",gateNote:"Linked VERSE 解禁進度",
+all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",allCategory:"全部類別",category:"分類",catAjExpert:"ALL JUSTICE（EXPERT）",catAjMaster:"ALL JUSTICE（MASTER）",catAjUltima:"ALL JUSTICE（ULTIMA）",catRating:"Rating",catLevelPlay:"等級／遊玩",catSpecial:"特殊稱號",descAj:"該譜面 {diff} ALL JUSTICE 取得",descRating:"Rating 達 {x} 取得",descRatingMate:"Mate 版 Rating 達 {x} 取得",descLevelPlay:"達成等級或遊玩次數條件取得",descSpecial:"特殊稱號（活動／地圖／角色等取得）",gateNote:"Linked VERSE 解禁進度",
 gateExplain:"每個 GATE 對應一個舊版本，達成官方條件開啟 GATE 後，挑戰課題曲並在 Link GAUGE 剩餘下通關即可解禁。點任一條可以看解禁條件與各難度詳情。",
 foot:"這是公開小工具：到<a href='https://hot-ice-cream.github.io/GameSyncBookmarklet/' target='_blank' rel='noopener'>書籤安裝頁</a>裝好書籤，在 CHUNITHM NET 按「傳到網站看」，資料就會直接顯示在這裡，並存在這個瀏覽器，下次開啟還在。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。",
 team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
@@ -598,7 +601,7 @@ allTitle:"All Songs",allNote:"Shown after bookmarklet send",search:"Search",sear
 sortScore:"Score: high → low",sortRating:"Chart Rating: high → low",sortConst:"Constant: high → low",sortTitle:"Title",
 difficulty:"Difficulty",category:"Category",rangeAny:"Any",rangeConstMinPh:"e.g. 13.7",rangeConstMaxPh:"e.g. 14.0",rangeLevelMin:"Level minimum",rangeLevelMax:"Level maximum",rangeConstMin:"Constant minimum",rangeConstMax:"Constant maximum",rangeModeTitle:"Filter by constant range instead, e.g. 13.7–14.0",rangeLinkTitleLevel:"Max follows min (only level = min)",rangeLinkTitleConst:"Max follows min (only constant = min)",rangeInvalidLevel:"Enter levels like 1–15 or 13+; the invalid side is ignored for now.",rangeInvalidConst:"Enter constants as decimals like 13.7, 14.0; the invalid side is ignored for now.",rangeReversedLevel:"Level minimum is higher than the maximum; adjust it to see results.",rangeReversedConst:"Constant minimum is higher than the maximum; adjust it to see results.",clearFilters:"Clear filters",
 titlesTitle:"Title Search",searchTitlePh:"Title keyword",rarity:"Rarity",status:"Status",
-all:"All",allRarity:"All rarities",allStatus:"All statuses",gateNote:"Linked VERSE unlock progress",
+all:"All",allRarity:"All rarities",allStatus:"All statuses",allCategory:"All categories",category:"Category",catAjExpert:"ALL JUSTICE (EXPERT)",catAjMaster:"ALL JUSTICE (MASTER)",catAjUltima:"ALL JUSTICE (ULTIMA)",catRating:"Rating",catLevelPlay:"Level / Plays",catSpecial:"Special",descAj:"Earn ALL JUSTICE on this {diff} chart",descRating:"Reach Rating {x}",descRatingMate:"Reach Rating {x} in Mate",descLevelPlay:"Meet the level or play-count requirement",descSpecial:"Special title (events / maps / characters, etc.)",gateNote:"Linked VERSE unlock progress",
 gateExplain:"Each GATE corresponds to a past version. Meet the official requirements to open the GATE, then clear its song with Link GAUGE remaining to unlock it. Tap a row for unlock conditions and per-difficulty details.",
 foot:"This is the public tool: install the bookmarklet from the <a href='https://hot-ice-cream.github.io/GameSyncBookmarklet/' target='_blank' rel='noopener'>bookmarklet page</a>, then send from CHUNITHM NET and your data shows here directly, stored in this browser for next time. Chart constants follow CRITLOG International, as NET does not show constants. Jackets are matched against the ChuniMaru international library (1,604 songs); unmatched songs use a color block with the title's first character.",
 team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
@@ -976,7 +979,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.27-12",
+    version:version||"小工具版 v2026.12.27-13",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1434,6 +1437,41 @@ function renderAll(){
   }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+'</div>':"");
   flipPlay(flipPos);
 }
+
+/* 稱號分類與說明：只依可判定規則（AJ 稀有度、Rating 名稱、等級/遊玩字樣），判定不了歸特殊稱號、不編造條件 */
+var TITLE_CATS=["ajExpert","ajMaster","ajUltima","rating","levelPlay","special"];
+function classifyTitle(t){
+  var title=String(t.title||""),rarity=String(t.rarity||""),cond=String(t.cond||"");
+  var aj=rarity.match(/ALL JUSTICE[（(](EXPERT|MASTER|ULTIMA)[）)]/);
+  if(aj)return{category:"aj"+aj[1].charAt(0)+aj[1].slice(1).toLowerCase(),descKey:"descAj",descVal:aj[1]};
+  var rm=title.match(/RATING\s*([0-9]+(?:\.[0-9]+)?)/i)||cond.match(/Rating\s*([0-9]+(?:\.[0-9]+)?)/i);
+  if(rm||/Beyond the Rainbow/i.test(title)){
+    var mate=/Mate/i.test(title+" "+cond);
+    return{category:"rating",descKey:mate?"descRatingMate":"descRating",descVal:rm?rm[1]:"17.00"};
+  }
+  if(/Lv\.?\s*\d|レベル|LEVEL|遊玩|プレイ回数|PLAY COUNT|\d+\s*回プレイ|\d+\s*days|日間/i.test(title+" "+cond))
+    return{category:"levelPlay",descKey:"descLevelPlay",descVal:""};
+  return{category:"special",descKey:"descSpecial",descVal:""};
+}
+function titleCatLabel(cat,lang){
+  var key="cat"+cat.charAt(0).toUpperCase()+cat.slice(1);
+  return (I18N[lang||LANG]&&I18N[lang||LANG][key])||I18N.zh[key]||cat;
+}
+function titleDescText(t,lang){
+  var str=(I18N[lang||LANG]&&I18N[lang||LANG][t.descKey])||I18N.zh[t.descKey]||"";
+  return str.replace("{diff}",t.descVal||"").replace("{x}",t.descVal||"");
+}
+var titleCatSig="";
+function fillTitleCats(all){
+  var el=$("tCategory");if(!el)return;
+  var counts={};all.forEach(function(x){counts[x.category]=(counts[x.category]||0)+1;});
+  var sig=LANG+"|"+TITLE_CATS.map(function(c){return counts[c]||0;}).join(",");
+  if(sig===titleCatSig)return;titleCatSig=sig;
+  var cur=el.value;
+  el.innerHTML='<option value="">'+esc(t("allCategory"))+'</option>'+TITLE_CATS.filter(function(c){return counts[c];}).map(function(c){
+    return '<option value="'+c+'">'+esc(titleCatLabel(c))+"（"+counts[c]+"）</option>";}).join("");
+  el.value=cur;
+}
 function allTitles(){
   var map={},out=[];
   state.titles.forEach(function(x){var k=x.title+"|"+x.rarity;if(!map[k]){map[k]=1;out.push(x);}});
@@ -1446,14 +1484,20 @@ function allTitles(){
   [["THE ACHIEVER／RATING 17.25","Platinum","Rating 17.25"],["THE ACHIEVER／RATING 17.50","Platinum","Rating 17.50"],["Beyond the Rainbow ††Mate††","Platinum","Mate Rating 17.00"]].forEach(function(x){
     var k=x[0]+"|"+x[1];if(!map[k]){map[k]=1;out.push({title:x[0],rarity:x[1],status:"未取得",cond:x[2]});}
   });
+  out.forEach(function(x){var c=classifyTitle(x);x.category=c.category;x.descKey=c.descKey;x.descVal=c.descVal;});
   return out;
 }
 function renderTitles(){
   var q=$("tSearch").value.trim().toLowerCase();
-  var rar=$("tRarity").value, st=$("tStatus").value;
+  var rar=$("tRarity").value, st=$("tStatus").value, cat=$("tCategory")?$("tCategory").value:"";
   var all=allTitles();
+  fillTitleCats(all);
   var list=all.filter(function(t){
-    if(q&&t.title.toLowerCase().indexOf(q)<0)return false;
+    if(q){
+      var hay=(t.title+" "+(t.rarity||"")+" "+titleCatLabel(t.category)+" "+titleCatLabel(t.category,"en")+" "+titleDescText(t)+" "+titleDescText(t,"en")).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    if(cat&&t.category!==cat)return false;
     if(rar&&t.rarity!==rar)return false;
     if(st&&t.status!==st)return false;
     return true;
@@ -1472,8 +1516,8 @@ function renderTitles(){
     return '<div class="tcard"><div class="t">'+esc(t.title)+'</div><div class="m">'+
       (t.rarity?'<span class="tag">'+esc(t.rarity)+'</span>':"")+
       (t.status?'<span class="tag '+( /已取得|取得済/.test(t.status)?"aj":"")+'">'+esc(statusText(t.status))+'</span>':"")+
-      (t.cond?'<span>'+esc(t.cond)+'</span>':"")+
-      '</div></div>';
+      '<span class="tag cat">'+esc(titleCatLabel(t.category))+'</span>'+
+      '</div><div class="d">'+esc(titleDescText(t))+'</div></div>';
   }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+"</div>":"");
 }
 
@@ -1492,7 +1536,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(
 });
 $("fRangeMode").onclick=function(){rangeMode=rangeMode==="constant"?"level":"constant";$("fRangeMin").value="";$("fRangeMax").value="";buildRangeUI();renderAll();};
 $("fRangeLink").onclick=function(){$("fRangeMax").value=$("fRangeMin").value;renderAll();};
-["tSearch","tRarity","tStatus"].forEach(function(id){
+["tSearch","tCategory","tRarity","tStatus"].forEach(function(id){
   $(id).addEventListener("input",renderTitles);$(id).addEventListener("change",renderTitles);
 });
 $("fClear").onclick=function(){
