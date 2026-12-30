@@ -33,7 +33,7 @@ button{min-height:38px;cursor:pointer}
 .rating-box{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;padding:12px 20px}
 .rating-box .lab{font-size:12px;letter-spacing:.22em;color:var(--muted)}
 .rating-box .val{font-size:46px;font-weight:800;line-height:1.05;color:var(--yellow);font-variant-numeric:tabular-nums}
-.rating-box .sub{font-size:13px;color:var(--muted)}
+.rating-frac{font-size:.42em;font-weight:700;opacity:.75;margin-left:2px}.rating-box .sub{font-size:13px;color:var(--muted)}
 .rating-verify{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.55;color:var(--muted);background:rgba(255,255,255,.03)}
 .rating-verify.ok{color:#9fe8b1;border-color:rgba(80,220,130,.45)}
 .rating-verify.mismatch{color:#ffb3a7;border-color:rgba(255,120,90,.55);background:rgba(255,90,60,.08)}
@@ -500,7 +500,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     </div>
   </div>
 </div>
-<div class="ver">小工具版 v2026.12.30-1</div>
+<div class="ver">小工具版 v2026.12.30-2</div>
 
 <script>
 "use strict";
@@ -940,7 +940,7 @@ function computeRatingCheck(b,songs){
   if(!/^\d+(\.\d+)?$/.test(officialText))return{status:"none"};
   var official=parseFloat(officialText);
   var entries=(b.best||[]).slice(0,30).concat((b.new20||[]).slice(0,20));
-  var sumHundredths=0,counted=0,missing=[];
+  var sumHundredths=0,sumRaw=0,counted=0,missing=[];
   entries.forEach(function(entry){
     var title=entry&&entry[0],score=Number(entry&&entry[1]);
     var cands=(songs||[]).filter(function(x){
@@ -951,17 +951,17 @@ function computeRatingCheck(b,songs){
       return (playRating(b2.constant,score)-playRating(a.constant,score))||
         (DIFFS.indexOf(b2.diff)-DIFFS.indexOf(a.diff));
     });
-    sumHundredths+=Math.floor(playRating(cands[0].constant,score)*100+1e-7);
+    sumRaw+=playRating(cands[0].constant,score);sumHundredths+=Math.floor(playRating(cands[0].constant,score)*100+1e-7);
     counted++;
   });
   var computed=Math.floor(sumHundredths/50)/100;
   var diff=computed-official;
   if(!entries.length||missing.length)
     return{status:"incomplete",official:official,computed:computed,diff:diff,
-      counted:counted,total:entries.length,missing:missing};
+      counted:counted,total:entries.length,missing:missing,computedRaw:entries.length?sumRaw/entries.length:0};
   return{status:Math.abs(diff)<=0.005+1e-9?"match":"mismatch",
     official:official,computed:computed,diff:diff,
-    counted:counted,total:entries.length,missing:missing};
+    counted:counted,total:entries.length,missing:missing,computedRaw:entries.length?sumRaw/entries.length:0};
 }
 function ratingDiffText(diff){
   return (diff>=0?"+":"−")+Math.abs(diff).toFixed(2);
@@ -979,7 +979,7 @@ function buildRatingReport(check,b,fields,version){
   var vars={player:player,official:check.official.toFixed(2),computed:check.computed.toFixed(2),
     diff:ratingDiffText(check.diff),
     sync:(b&&b.syncDate)||state.syncedAt||state.bookmarkAt||"—",
-    version:version||"小工具版 v2026.12.30-1",
+    version:version||"小工具版 v2026.12.30-2",
     reporter:fields.reporter||t("ratingNotFilled"),
     contact:fields.contact||t("ratingNotFilled"),
     note:fields.note||t("ratingNotFilled")};
@@ -1020,6 +1020,14 @@ function closeRatingMismatchModal(){
 function renderRatingVerify(b){
   var el=$("ratingVerify");if(!el)return;
   var check=computeRatingCheck(b,state.songs);
+  var rv=$("ratingVal");
+  if(rv&&check.official!=null){
+    var main=check.official.toFixed(2);
+    if(check.status!=="incomplete"&&check.computedRaw){
+      var raw6=(Math.floor(check.computedRaw*1000000+1e-7)/1000000).toFixed(6);
+      rv.innerHTML=main+'<span class="rating-frac">'+raw6.split('.')[1].slice(2)+'</span>';
+    }else rv.textContent=main;
+  }
   if(check.status!=="mismatch"){
     closeRatingMismatchModal();
     ratingModalSignature="";ratingModalCheck=null;ratingModalBasic=null;
